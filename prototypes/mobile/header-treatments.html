@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Echo — compact header treatments</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+--bg:#fbfbfa;--panel:#fff;--ink:#1a1a1a;--ink2:#6b6b6b;--ink3:#a0a09c;
+--line:#e6e6e3;--line2:#d2d2ce;
+--agent:#43536f;--agentbg:#eef1f7;
+--sarah:#7a5f42;--sarahbg:#f6efe6;
+--out:#61457a;--ok:#33624a;--okbg:#eef5f1;
+}
+html,body{height:100%}
+body{font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;
+  display:flex;flex-direction:column;overflow:hidden}
+.proto-note{background:#1a1a1a;color:#fff;padding:7px 13px;font-size:10.5px;flex:none;line-height:1.35}
+.proto-note b{font-size:11px}
+.proto-note span{color:#9a9a9a}
+
+/* ---------- the header under test ---------- */
+.topbar{background:var(--panel);border-bottom:1px solid var(--line);padding:8px 13px;
+  display:flex;align-items:center;gap:10px;flex:none;z-index:20;position:relative;transition:background .22s}
+.topbar.live{background:var(--agentbg)}
+.mark{font-weight:600;letter-spacing:-.01em;font-size:15px;flex:none}
+.av{width:26px;height:26px;border-radius:50%;background:var(--sarahbg);color:var(--sarah);
+  display:grid;place-items:center;font-size:10.5px;font-weight:600;flex:none}
+.hnav{flex:1;min-width:0;border:none;background:none;font:inherit;text-align:left;padding:2px 0;
+  display:flex;align-items:center;gap:9px}
+.htext{min-width:0;flex:1}
+.hn-t{display:block;font-size:14px;font-weight:600;letter-spacing:-.01em;line-height:1.2;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hn-t::after{content:' \25BE';color:var(--ink3);font-size:10px}
+.hn-s{display:block;font-size:11px;color:var(--ink3);line-height:1.3;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* A — name + count only */
+.hcount{flex:none;font-size:12px;font-weight:600;color:var(--agent);background:var(--agentbg);
+  border-radius:20px;padding:4px 10px;white-space:nowrap}
+body:not(.h-a) .hcount{display:none}
+body.h-a .hn-s{display:none}
+
+/* B — fraction inline */
+.hfrac{flex:none;font-size:11.5px;color:var(--ink3);font-variant-numeric:tabular-nums;white-space:nowrap}
+body:not(.h-b) .hfrac{display:none}
+body.h-b .hn-s{display:none}
+
+/* C — hairline progress along the header's bottom edge */
+.hair{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--agent);
+  transform-origin:left center;transform:scaleX(0);
+  transition:transform .35s cubic-bezier(.4,0,.2,1)}
+body:not(.h-c) .hair{display:none}
+
+/* D — micro ring */
+.ring{flex:none;width:26px;height:26px;position:relative}
+.ring svg{transform:rotate(-90deg);display:block}
+.ring .rn{position:absolute;inset:0;display:grid;place-items:center;font-size:8.5px;
+  font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums}
+body:not(.h-d) .ring{display:none}
+body.h-d .hn-s{display:none}
+
+/* E — the dots we are trying to replace */
+.hpips{display:flex;gap:3.5px;flex:none;max-width:38vw;overflow:hidden}
+.hpip{width:7px;height:7px;border-radius:50%;background:var(--line2);flex:none}
+.hpip.done{background:var(--ok)}.hpip.out{background:var(--out)}
+.hpip.cur{background:var(--agent);box-shadow:0 0 0 2px var(--agentbg)}
+body:not(.h-e) .hpips{display:none}
+body.h-e .hn-s{display:none}
+
+/* ---------- conversation ---------- */
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.lane{padding:16px 15px 30px}
+.msg{display:flex;gap:9px;margin-bottom:13px;align-items:flex-start}
+.avag{width:26px;height:26px;border-radius:50%;background:var(--agentbg);color:var(--agent);
+  display:grid;place-items:center;font-size:10.5px;font-weight:600;flex:none}
+.nm{font-size:11px;color:var(--ink3);margin-bottom:3px}
+.tx{background:#f2f2f0;border-radius:14px;padding:9px 13px;display:inline-block;color:var(--ink2);font-size:14px}
+.card{border:1px solid var(--agent);box-shadow:0 0 0 3px var(--agentbg);background:var(--panel);
+  border-radius:12px;margin:4px 0 16px;overflow:hidden}
+.card-h{padding:10px 13px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+.card-h .lab{font-weight:600;font-size:12px}
+.turn{margin-left:auto;font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--agent);background:var(--agentbg);padding:3px 8px;border-radius:10px}
+.card-b{padding:13px}
+.qhead{font-size:18px;font-weight:600;letter-spacing:-.015em;margin-bottom:2px;line-height:1.25}
+.qsub{font-size:12.5px;color:var(--ink3);margin-bottom:12px}
+input[type=text]{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line2);
+  border-radius:9px;background:#fff}
+.composer{border-top:1px solid var(--line);background:var(--panel);padding:9px 13px;flex:none}
+.cin{display:flex;gap:7px;background:var(--bg);border:1px solid var(--line2);border-radius:22px;
+  padding:5px 5px 5px 14px;align-items:center}
+.cin input{border:none;flex:1;padding:6px 0;background:transparent;font:inherit;font-size:16px}
+.send{border:none;background:var(--ink);color:#fff;border-radius:50%;width:32px;height:32px;flex:none}
+
+/* ---------- sheet ---------- */
+.scrim{position:fixed;inset:0;background:rgba(26,26,26,.22);opacity:0;pointer-events:none;
+  transition:opacity .25s;z-index:55}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-radius:18px 18px 0 0;
+  box-shadow:0 -8px 34px rgba(26,26,26,.18);z-index:60;display:flex;flex-direction:column;
+  height:62vh;transform:translateY(100%);transition:transform .32s cubic-bezier(.32,.72,0,1)}
+.sheet.on{transform:none}
+.grip{padding:9px 0 5px;display:grid;place-items:center;flex:none}
+.grip i{width:38px;height:4px;border-radius:3px;background:var(--line2);display:block}
+.shead{display:flex;align-items:center;gap:10px;padding:2px 16px 11px;flex:none}
+.stitle{font-size:17px;font-weight:600;letter-spacing:-.015em}
+.ssub{font-size:12px;color:var(--ink3)}
+.sclose{margin-left:auto;border:1px solid var(--line2);background:var(--panel);border-radius:9px;
+  padding:9px 14px;font:inherit;font-size:13px;color:var(--ink2)}
+.sbody{flex:1;overflow-y:auto;padding:0 12px 20px}
+.ic{width:21px;height:21px;border-radius:50%;flex:none;display:grid;place-items:center;
+  font-size:11px;font-weight:700;line-height:1;border:1.5px solid var(--line2);color:#fff}
+.ic.done{background:var(--ok);border-color:var(--ok)}
+.ic.out{background:var(--out);border-color:var(--out);font-size:12px}
+.ic.cur{background:var(--panel);border-color:var(--agent);border-width:2.5px;
+  box-shadow:0 0 0 3px var(--agentbg);color:var(--agent)}
+.ic.todo{background:transparent;color:transparent}
+.row{display:flex;align-items:center;gap:12px;padding:11px 4px;border-radius:10px;min-height:48px}
+.row.cur{background:var(--agentbg)}
+.rl{flex:1;min-width:0}
+.rt{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rv{font-size:11.5px;color:var(--ink3)}
+
+/* ---------- scaffolding ---------- */
+.sw{position:fixed;right:11px;bottom:76px;z-index:120;background:#1a1a1a;color:#fff;border-radius:12px;
+  padding:10px 11px;box-shadow:0 8px 26px rgba(0,0,0,.28);font-size:11.5px;width:200px}
+.sw h4{font-size:9.5px;text-transform:uppercase;letter-spacing:.08em;color:#8d8d8d;margin-bottom:7px;font-weight:700}
+.sw button{display:block;width:100%;text-align:left;border:1px solid #333;background:#232323;color:#ddd;
+  font:inherit;font-size:11.5px;padding:6px 9px;border-radius:7px;margin-bottom:4px}
+.sw button[aria-pressed="true"]{background:#fff;color:#1a1a1a;border-color:#fff;font-weight:600}
+.sw .stress{margin-top:7px;padding-top:7px;border-top:1px solid #333}
+.sw .stress button{background:#2c2418;border-color:#4a3c22;color:#e8d5a8}
+.sw .stress button[aria-pressed="true"]{background:#f5c451;color:#1a1a1a;border-color:#f5c451}
+</style>
+</head>
+<body class="h-a">
+<div class="proto-note"><b>Header treatments</b> <span>Same sheet underneath. Switch the header, and stress it with a long schema.</span></div>
+
+<div class="topbar" id="topbar">
+  <span class="mark">echo</span>
+  <button class="hnav" id="hnav">
+    <span class="ring" id="ring"></span>
+    <span class="htext">
+      <span class="hn-t" id="hnt"></span>
+      <span class="hn-s" id="hns"></span>
+    </span>
+    <span class="hfrac" id="hfrac"></span>
+    <span class="hpips" id="hpips"></span>
+    <span class="hcount" id="hcount"></span>
+  </button>
+  <span class="av">SK</span>
+  <span class="hair" id="hair"></span>
+</div>
+
+<div class="scroll">
+  <div class="lane">
+    <div class="msg"><span class="avag">A</span><div><div class="nm">Sarah&rsquo;s agent</div>
+      <div class="tx">This one has a secret in it, so it goes straight into Meridian&rsquo;s vault.</div></div></div>
+    <div class="card">
+      <div class="card-h"><span class="lab">Webhook + signing secret</span><span class="turn">Your turn</span></div>
+      <div class="card-b">
+        <div class="qhead">Where should we send events?</div>
+        <div class="qsub">Encrypted on entry &mdash; Sarah never sees the secret</div>
+        <input type="text" placeholder="https://northwind.co/hooks/&hellip;">
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="composer"><div class="cin">
+  <input type="text" placeholder="Ask anything"><button class="send">&#8593;</button>
+</div></div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet">
+  <div class="grip"><i></i></div>
+  <div class="shead"><div><div class="stitle" id="stitle"></div><div class="ssub" id="ssub"></div></div>
+    <button class="sclose" id="sclose">Done</button></div>
+  <div class="sbody" id="rows"></div>
+</div>
+
+<div class="sw">
+  <h4>Header treatment</h4>
+  <button data-h="h-a" aria-pressed="true">A &middot; Name + count</button>
+  <button data-h="h-b" aria-pressed="false">B &middot; Fraction</button>
+  <button data-h="h-c" aria-pressed="false">C &middot; Hairline</button>
+  <button data-h="h-d" aria-pressed="false">D &middot; Micro ring</button>
+  <button data-h="h-e" aria-pressed="false">E &middot; Dots (current)</button>
+  <div class="stress">
+    <button id="stress" aria-pressed="false">Stress: 18 fields</button>
+  </div>
+</div>
+
+<script>
+const SHORT=[
+ {lab:'Billing contact',v:'ap@northwind.co',st:'done'},
+ {lab:'Technical contact',v:'autofilled',st:'done'},
+ {lab:'Data residency region',v:'eu-central-1',st:'done'},
+ {lab:'SSO / IdP metadata URL',v:'with Priya',st:'out'},
+ {lab:'Webhook + signing secret',v:'you are here',st:'cur'},
+ {lab:'Legacy account ID',v:'not yet',st:'todo'},
+];
+const LONG=(()=>{
+  const names=['Billing contact','Technical contact','Security contact','Data residency region',
+   'Retention window','SSO / IdP metadata URL','SCIM endpoint','Webhook + signing secret',
+   'Allowed IP ranges','Support tier','Escalation phone','Invoice PO number','Tax ID',
+   'Sandbox subdomain','Production subdomain','Log export bucket','Legacy account ID','Migration window'];
+  return names.map((lab,i)=>({lab,
+    v:i<7?'settled':i===7?'you are here':'not yet',
+    st:i<7?'done':i===7?'cur':(i===8?'out':'todo')}));
+})();
+let F=SHORT;
+const LEFT=()=>F.filter(f=>f.st==='cur'||f.st==='todo').length;
+const DONE=()=>F.filter(f=>f.st==='done').length;
+const CUR =()=>F.find(f=>f.st==='cur')||F[0];
+const GLYPH={done:'✓',out:'→',cur:'',todo:''};
+
+function ringSVG(){
+  const pct=DONE()/F.length, r=10.5, c=2*Math.PI*r;
+  return `<svg width="26" height="26" viewBox="0 0 26 26">
+    <circle cx="13" cy="13" r="${r}" fill="none" stroke="#e6e6e3" stroke-width="3"/>
+    <circle cx="13" cy="13" r="${r}" fill="none" stroke="#43536f" stroke-width="3"
+      stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-pct)}"/>
+  </svg><span class="rn">${LEFT()}</span>`;
+}
+function paint(){
+  const idx=F.indexOf(CUR())+1;
+  document.getElementById('hnt').textContent=CUR().lab;
+  document.getElementById('hns').textContent=LEFT()+' left · '+DONE()+' settled';
+  document.getElementById('hcount').textContent=LEFT()+' left';
+  document.getElementById('hfrac').textContent=idx+'/'+F.length;
+  document.getElementById('ring').innerHTML=ringSVG();
+  document.getElementById('hair').style.transform='scaleX('+(DONE()/F.length)+')';
+  document.getElementById('hpips').innerHTML=F.map(f=>`<span class="hpip ${f.st}"></span>`).join('');
+  document.getElementById('stitle').textContent=LEFT()+' left to fill';
+  document.getElementById('ssub').textContent=DONE()+' settled · 1 with someone else';
+  document.getElementById('rows').innerHTML=F.map((f,i)=>`<div class="row ${f.st}" onclick="jump(${i})">
+    <span class="ic ${f.st}">${GLYPH[f.st]}</span>
+    <span class="rl"><div class="rt">${f.lab}</div><div class="rv">${f.v}</div></span></div>`).join('');
+}
+window.jump=i=>{
+  const f=F[i]; if(f.st==='done'||f.st==='out')return;
+  F.forEach(x=>{if(x.st==='cur')x.st='todo'});
+  f.st='cur';f.v='you are here';paint();close6();
+};
+const sheet=document.getElementById('sheet'),scrim=document.getElementById('scrim'),
+      topbar=document.getElementById('topbar');
+function open6(){sheet.classList.add('on');scrim.classList.add('on');topbar.classList.add('live')}
+function close6(){sheet.classList.remove('on');scrim.classList.remove('on');topbar.classList.remove('live')}
+document.getElementById('hnav').onclick=()=>sheet.classList.contains('on')?close6():open6();
+document.getElementById('sclose').onclick=close6;
+scrim.onclick=close6;
+
+document.querySelectorAll('.sw button[data-h]').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('.sw button[data-h]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    document.body.className=b.dataset.h;
+  };
+});
+const st=document.getElementById('stress');
+st.onclick=()=>{
+  const on=st.getAttribute('aria-pressed')!=='true';
+  st.setAttribute('aria-pressed',on);
+  st.textContent=on?'Back to 6 fields':'Stress: 18 fields';
+  F=on?LONG:SHORT;paint();
+};
+paint();
+</script>
+</body>
+</html>

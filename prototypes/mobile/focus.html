@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Echo — one thing at a time</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+--bg:#fcfcfb;--panel:#fff;--ink:#141414;--ink2:#5f5f5c;--ink3:#a3a39e;--ink4:#c8c8c3;
+--line:#eaeae6;--line2:#dcdcd6;
+--accent:#2f4858;--accentbg:#eef2f4;
+--sarah:#7a5f42;--sarahbg:#f5efe7;--sarahline:#e6d9c8;
+--ok:#2e6b4f;--okbg:#f2f7f4;--okline:#d6e7de;
+--out:#6a4a86;--outbg:#f7f2fb;--outline:#e4d9ee;
+}
+html,body{height:100%}
+body{font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;
+  display:flex;flex-direction:column;overflow:hidden;letter-spacing:-.005em;padding-bottom:46px}
+.proto-note{background:#141414;color:#fff;padding:7px 13px;font-size:10.5px;flex:none;line-height:1.35}
+.proto-note b{font-size:11px}
+.proto-note span{color:#918f8f}
+
+.topbar{background:var(--bg);padding:9px 13px;display:flex;align-items:center;gap:9px;flex:none;z-index:20}
+.mark{font-weight:600;font-size:15px;flex:none;letter-spacing:-.02em}
+.hbtn{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:1px solid var(--line2);
+  background:var(--panel);border-radius:11px;padding:7px 8px 7px 11px;font:inherit;text-align:left;
+  box-shadow:0 1px 1px rgba(20,20,20,.03);transition:.14s}
+.hbtn:active{transform:scale(.985);background:var(--bg)}
+.hb-t{flex:1;min-width:0;font-size:13px;font-weight:600;letter-spacing:-.01em;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb-c{flex:none;font-size:11px;font-weight:600;color:var(--accent);background:var(--accentbg);
+  border-radius:20px;padding:3px 8px;white-space:nowrap}
+.hb-x{flex:none;color:var(--ink4);font-size:8.5px}
+.avsk{width:28px;height:28px;border-radius:50%;background:var(--sarahbg);color:var(--sarah);
+  display:grid;place-items:center;font-size:10.5px;font-weight:600;flex:none}
+
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 15px 26px}
+.wrap{max-width:600px;margin:0 auto}
+
+/* ---- Sarah, actually Sarah. no agent anywhere on this screen. ---- */
+.hello{display:flex;gap:11px;margin-bottom:20px}
+.hello .body{flex:1;min-width:0}
+.hello .who{font-size:13px;font-weight:600;letter-spacing:-.01em}
+.hello .when{font-size:11.5px;color:var(--ink3);font-weight:400;margin-left:6px}
+.hello .said{margin-top:5px;background:var(--sarahbg);border-radius:3px 14px 14px 14px;
+  padding:11px 14px;font-size:14.5px;line-height:1.5;color:var(--ink)}
+.hello .said b{font-weight:600}
+body.started .hello .said{font-size:13px;padding:8px 12px;color:var(--ink2)}
+body.started .hello{margin-bottom:16px}
+
+/* ---- awareness strip: three treatments ---- */
+.aware{margin-bottom:14px}
+.line{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--ink3)}
+.line .dots{display:flex;gap:4px}
+.line .d{width:7px;height:7px;border-radius:50%;background:var(--line2)}
+.line .d.done{background:var(--ok)}.line .d.out{background:var(--out)}
+.line .d.cur{background:var(--accent);box-shadow:0 0 0 2.5px var(--accentbg)}
+.seeall{margin-left:auto;border:1px solid var(--line2);background:var(--panel);border-radius:8px;
+  padding:6px 11px;font:inherit;font-size:12px;color:var(--ink2)}
+body:not(.t-focus) .line{display:none}
+
+.chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:3px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--panel);
+  border-radius:20px;padding:6px 12px;font:inherit;font-size:12.5px;color:var(--ink3);white-space:nowrap}
+.chip .t{font-size:10px}
+.chip.done{background:var(--okbg);border-color:var(--okline);color:var(--ok)}
+.chip.out{background:var(--outbg);border-color:var(--outline);color:var(--out)}
+.chip.cur{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+body:not(.t-chips) .chips{display:none}
+
+/* ---- the field, unchanged from the refined design ---- */
+.f{background:var(--panel);border:1px solid var(--accent);box-shadow:0 0 0 3px var(--accentbg);
+  border-radius:14px;padding:17px 16px 16px}
+.lbl{font-size:19px;font-weight:500;letter-spacing:-.022em;line-height:1.25;margin-bottom:11px}
+.in{width:100%;font:inherit;font-size:19px;letter-spacing:-.015em;padding:6px 0 10px;
+  border:none;border-bottom:1.5px solid var(--line2);background:none;color:var(--ink);display:block}
+.in::placeholder{color:var(--ink4)}
+.in:focus{outline:none;border-bottom-color:var(--accent)}
+.meta{margin-top:11px;font-size:12.5px;color:var(--ink3);line-height:1.45}
+.meta .name{color:var(--ink2)}
+.meta .extra{display:block;margin-top:3px}
+.acts{display:flex;align-items:center;gap:14px;margin-top:17px}
+.go{border:none;background:var(--ink);color:#fff;border-radius:9px;padding:9px 18px;
+  font:inherit;font-size:13.5px;font-weight:600}
+.escs{display:flex;gap:14px;margin-left:auto}
+.esc{border:none;background:none;font:inherit;font-size:12.5px;color:var(--ink3);padding:3px 0}
+
+/* ---- deck: the next ones peek behind ---- */
+.deck{position:relative}
+.deck .peek{position:absolute;left:0;right:0;border:1px solid var(--line2);background:var(--panel);
+  border-radius:14px;height:52px;z-index:-1}
+.deck .peek.p1{top:100%;margin-top:-40px;transform:scale(.955);opacity:.9}
+.deck .peek.p2{top:100%;margin-top:-30px;transform:scale(.91);opacity:.55}
+.peeklab{font-size:11.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--ink4);
+  padding:9px 16px}
+body:not(.t-deck) .peek{display:none}
+body.t-deck .stack-pad{height:34px}
+body:not(.t-deck) .stack-pad{display:none}
+
+/* ---- the conversation only exists once you ask for it ---- */
+.talk{margin-top:16px;display:none}
+.talk.on{display:block}
+.msg{display:flex;gap:9px;margin-bottom:11px;align-items:flex-start}
+.avag{width:24px;height:24px;border-radius:50%;background:var(--accentbg);color:var(--accent);
+  display:grid;place-items:center;font-size:9.5px;font-weight:600;flex:none;margin-top:2px}
+.nm{font-size:11px;color:var(--ink3);margin-bottom:3px}
+.tx{background:#f3f3f1;border-radius:13px;padding:9px 12px;display:inline-block;color:var(--ink2);font-size:13.5px}
+.msg.me{flex-direction:row-reverse}
+.msg.me .tx{background:var(--accentbg);color:var(--ink)}
+
+.composer{border-top:1px solid var(--line);background:var(--bg);padding:9px 13px;flex:none}
+.cin{display:flex;gap:7px;background:var(--panel);border:1px solid var(--line2);border-radius:22px;
+  padding:5px 5px 5px 14px;align-items:center;max-width:600px;margin:0 auto}
+.cin input{border:none;flex:1;padding:6px 0;background:transparent;font:inherit;font-size:16px}
+.cin input:focus{outline:none}
+.send{border:none;background:var(--ink);color:#fff;border-radius:50%;width:32px;height:32px;flex:none;font-size:14px}
+
+/* ---- the index: what is left, and who else could do it ---- */
+.scrim{position:fixed;inset:0;background:rgba(20,20,20,.2);opacity:0;pointer-events:none;transition:.22s;z-index:55}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:46px;background:var(--panel);border-radius:18px 18px 0 0;
+  box-shadow:0 -8px 34px rgba(20,20,20,.16);z-index:60;transform:translateY(105%);
+  transition:transform .3s cubic-bezier(.32,.72,0,1);max-height:76vh;display:flex;flex-direction:column}
+.sheet.on{transform:none}
+.grip{padding:9px 0 4px;display:grid;place-items:center;flex:none}
+.grip i{width:38px;height:4px;border-radius:3px;background:var(--line2);display:block}
+.shead{display:flex;align-items:baseline;gap:9px;padding:4px 16px 12px;flex:none}
+.shead b{font-size:17px;letter-spacing:-.02em}
+.shead span{font-size:12.5px;color:var(--ink3);margin-left:auto}
+.sbody{flex:1;overflow-y:auto;padding:0 12px 18px}
+.row{display:flex;align-items:center;gap:11px;padding:11px 8px;border-radius:10px;min-height:52px}
+.row+.row{border-top:1px solid var(--line)}
+.ic{width:20px;height:20px;border-radius:50%;flex:none;display:grid;place-items:center;
+  font-size:10.5px;font-weight:700;border:1.5px solid var(--line2);color:#fff}
+.ic.done{background:var(--ok);border-color:var(--ok)}
+.ic.out{background:var(--out);border-color:var(--out);font-size:11.5px}
+.ic.cur{background:var(--panel);border-color:var(--accent);border-width:2.5px}
+.rl{flex:1;min-width:0}
+.rt{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rv{font-size:11.5px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shareb{border:1px solid var(--line2);background:var(--panel);color:var(--ink2);border-radius:8px;
+  font:inherit;font-size:11.5px;padding:7px 11px;flex:none}
+
+.sw{position:fixed;left:0;right:0;bottom:0;z-index:120;background:#141414;
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:flex;gap:6px;align-items:center;overflow-x:auto}
+.sw h4{font-size:9px;text-transform:uppercase;letter-spacing:.09em;color:#8d8d8d;font-weight:700;flex:none;margin-right:3px}
+.sw button{flex:none;border:1px solid #313131;background:#212121;color:#dcdcdc;
+  font:inherit;font-size:11.5px;padding:7px 11px;border-radius:7px;white-space:nowrap}
+.sw button[aria-pressed="true"]{background:#fff;color:#141414;border-color:#fff;font-weight:600}
+
+.toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%) translateY(8px);background:#141414;
+  color:#fff;font-size:12.5px;padding:10px 15px;border-radius:10px;opacity:0;pointer-events:none;
+  transition:.2s;z-index:200;max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body class="t-focus">
+<div class="proto-note"><b>One thing at a time</b> <span>Sarah opens it herself. One field on screen. The rest is one tap away.</span></div>
+
+<div class="topbar">
+  <span class="mark">echo</span>
+  <button class="hbtn" id="hbtn">
+    <span class="hb-t" id="hbt"></span><span class="hb-c" id="hbc"></span><span class="hb-x">&#9660;</span>
+  </button>
+  <span class="avsk">SK</span>
+</div>
+
+<div class="scroll"><div class="wrap">
+  <div class="hello">
+    <span class="avsk">SK</span>
+    <div class="body">
+      <div class="who">Sarah Kim<span class="when">· Meridian</span></div>
+      <div class="said">Hey Marcus &mdash; thanks for jumping on this. <b>Six quick things</b> and I can get Northwind provisioned today. A couple might need your platform team, and that&rsquo;s completely fine. Ask me anything in here.</div>
+    </div>
+  </div>
+
+  <div class="aware">
+    <div class="line">
+      <span class="dots" id="dots"></span>
+      <span id="lineTx"></span>
+      <button class="seeall" onclick="openSheet()">See all</button>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div class="deck" id="deck">
+    <div id="field"></div>
+    <div class="peek p1" id="pk1"><div class="peeklab" id="pk1t"></div></div>
+    <div class="peek p2" id="pk2"></div>
+  </div>
+  <div class="stack-pad"></div>
+
+  <div class="talk" id="talk"></div>
+</div></div>
+
+<div class="composer"><div class="cin">
+  <input type="text" id="cin" placeholder="Ask Sarah anything"><button class="send" onclick="ask()">&#8593;</button>
+</div></div>
+
+<div class="scrim" id="scrim" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet">
+  <div class="grip"><i></i></div>
+  <div class="shead"><b>What Sarah needs</b><span id="sheadn"></span></div>
+  <div class="sbody" id="rows"></div>
+</div>
+
+<div class="sw">
+  <h4>Awareness</h4>
+  <button data-t="t-focus" aria-pressed="true">A &middot; One line</button>
+  <button data-t="t-chips" aria-pressed="false">B &middot; Chips</button>
+  <button data-t="t-deck" aria-pressed="false">C &middot; Deck</button>
+</div>
+
+<script>
+const F=[
+ {id:'billing',lab:'Billing contact',q:'Who should we bill?',v:'ap@northwind.co',st:'done'},
+ {id:'tech',lab:'Technical contact',q:'Who owns this integration?',v:'m.chen@northwind.co',st:'done'},
+ {id:'region',lab:'Data residency',q:'Where are most of your users?',v:'eu-central-1',st:'done'},
+ {id:'sso',lab:'SSO / IdP URL',q:'What&rsquo;s your IdP metadata URL?',v:'Waiting on Priya',st:'out'},
+ {id:'hook',lab:'Webhook + secret',q:'Where should we send events?',v:'',st:'todo',secret:true},
+ {id:'legacy',lab:'Legacy account ID',q:'Do you have a legacy account ID?',v:'',st:'todo',
+  extra:'Nobody has ever answered this one. Leave it blank and Sarah drops it.'},
+];
+let cur=F.findIndex(f=>f.st==='todo');
+const $=i=>document.getElementById(i);
+const DONE=()=>F.filter(f=>f.st==='done').length;
+const LEFT=()=>F.filter(f=>f.st==='todo').length;
+const OUT =()=>F.filter(f=>f.st==='out').length;
+const TK={done:'✓',out:'→',todo:''};
+let tt;const toast=document.createElement('div');toast.className='toast';document.body.appendChild(toast);
+function say(m){toast.textContent=m;toast.classList.add('on');clearTimeout(tt);
+  tt=setTimeout(()=>toast.classList.remove('on'),2200)}
+
+function paint(){
+  const f=F[cur];
+  $('hbt').textContent=f.lab;
+  $('hbc').textContent=LEFT()?LEFT()+' left':'done';
+  $('lineTx').textContent=DONE()+' settled · '+LEFT()+' left'+(OUT()?' · 1 with Priya':'');
+  $('dots').innerHTML=F.map((x,i)=>`<span class="d ${i===cur?'cur':x.st}"></span>`).join('');
+  $('chips').innerHTML=F.map((x,i)=>`<button class="chip ${i===cur?'cur':x.st}" onclick="goto(${i})">
+    ${TK[x.st]?`<span class="t">${TK[x.st]}</span>`:''}${x.lab}</button>`).join('');
+
+  $('field').innerHTML=`<div class="f">
+    <div class="lbl">${f.q}</div>
+    ${f.st==='out'
+      ? `<div class="meta" style="margin-top:0"><span class="name">Waiting on Priya — she has a link to this one field.</span></div>
+         <div class="acts"><button class="go" onclick="goto(${nextOpen()})">Skip ahead</button>
+           <span class="escs"><button class="esc" onclick="nudge()">Nudge Priya</button></span></div>`
+      : `<input class="in" id="in" placeholder="${f.id==='hook'?'https://northwind.co/hooks/…':'Your answer'}"
+           value="${f.st==='done'&&!f.secret?f.v:''}">
+         <div class="meta"><span class="name">${f.lab}</span>${f.extra?`<span class="extra">${f.extra}</span>`:''}</div>
+         <div class="acts"><button class="go" onclick="save()">${f.st==='done'?'Update':'Save'}</button>
+           <span class="escs">
+             <button class="esc" onclick="askAbout()">Ask</button>
+             <button class="esc" onclick="skip()">Skip</button>
+             <button class="esc" onclick="fwd()">Forward</button>
+           </span></div>`}
+  </div>`;
+
+  const up=F.map((x,i)=>({x,i})).filter(o=>o.i!==cur&&o.x.st==='todo');
+  $('pk1').style.display=up[0]?'block':'none';
+  $('pk2').style.display=up[1]?'block':'none';
+  if(up[0])$('pk1t').textContent=up[0].x.lab;
+
+  $('sheadn').textContent=DONE()+' of '+F.length+' settled';
+  $('rows').innerHTML=F.map((x,i)=>`<div class="row" onclick="goto(${i})">
+    <span class="ic ${i===cur?'cur':x.st}">${TK[x.st]||''}</span>
+    <span class="rl"><div class="rt">${x.lab}</div>
+      <div class="rv">${x.st==='done'?(x.secret?'••••••••':x.v):x.st==='out'?'with Priya · waiting':'not yet'}</div></span>
+    <button class="shareb" onclick="share(event,${i})">Share</button></div>`).join('');
+}
+function nextOpen(){
+  const n=F.findIndex((x,i)=>i>cur&&x.st==='todo');
+  return n>-1?n:F.findIndex(x=>x.st==='todo');
+}
+window.goto=i=>{cur=i;$('talk').classList.remove('on');$('talk').innerHTML='';paint();closeSheet();
+  document.body.classList.add('started');
+  const el=$('in');el&&el.focus()};
+window.save=()=>{
+  const f=F[cur], el=$('in'); if(!el)return;
+  const v=el.value.trim(); if(!v)return say('Nothing to save yet');
+  f.v=v;f.st='done';document.body.classList.add('started');
+  const n=nextOpen();
+  if(n>-1&&n!==cur){cur=n;paint();say('Saved · next one up')}
+  else{paint();say('That\\u2019s everything — Sarah has it')}
+  $('talk').classList.remove('on');$('talk').innerHTML='';
+};
+window.skip=()=>{say('Parked — still on your list');const n=nextOpen();if(n>-1){cur=n;paint()}};
+window.fwd=()=>{say('Sends this one field to someone else, and nothing else')};
+window.nudge=()=>say('Nudged Priya');
+window.share=(e,i)=>{e.stopPropagation();say('Link copied — they see only “'+F[i].lab+'”')};
+window.askAbout=()=>{
+  const t=$('talk');t.classList.add('on');
+  t.innerHTML=`<div class="msg me"><div><div class="tx">I don&rsquo;t know where to find this.</div></div></div>`;
+  setTimeout(()=>{
+    t.innerHTML+=`<div class="msg"><span class="avag">A</span><div><div class="nm">Sarah&rsquo;s assistant</div>
+      <div class="tx">If you&rsquo;re on Okta it&rsquo;s under <i>Applications &rarr; your app &rarr; Sign On</i>. If that&rsquo;s not your world, forwarding it is genuinely faster &mdash; I can send it straight to your platform team.</div></div></div>`;
+    t.scrollIntoView({block:'nearest',behavior:'smooth'});
+  },500);
+};
+window.ask=()=>{
+  const i=$('cin'); if(!i.value.trim())return;
+  const t=$('talk');t.classList.add('on');
+  t.innerHTML+=`<div class="msg me"><div><div class="tx">${i.value}</div></div></div>`;
+  i.value='';
+  setTimeout(()=>{
+    t.innerHTML+=`<div class="msg"><span class="avsk">SK</span><div><div class="nm">Sarah Kim</div>
+      <div class="tx">Good question — leave it blank and I&rsquo;ll sort it on my side.</div></div></div>`;
+    t.scrollIntoView({block:'nearest',behavior:'smooth'});
+  },900);
+};
+window.openSheet=()=>{$('sheet').classList.add('on');$('scrim').classList.add('on')};
+window.closeSheet=()=>{$('sheet').classList.remove('on');$('scrim').classList.remove('on')};
+$('hbtn').onclick=openSheet;
+$('cin').addEventListener('keydown',e=>{if(e.key==='Enter')ask()});
+document.querySelectorAll('.sw button').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('.sw button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    document.body.className=b.dataset.t+(document.body.classList.contains('started')?' started':'');
+    paint();
+  };
+});
+paint();
+</script>
+</body>
+</html>

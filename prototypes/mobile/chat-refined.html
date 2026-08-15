@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Echo — chat &amp; form, one field</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+--bg:#fcfcfb;--panel:#fff;--ink:#141414;--ink2:#5f5f5c;--ink3:#a3a39e;--ink4:#c8c8c3;
+--line:#eaeae6;--line2:#dcdcd6;
+--accent:#2f4858;--accentbg:#eef2f4;
+--sarah:#7a5f42;--sarahbg:#f4efe8;
+--ok:#2e6b4f;--okbg:#f2f7f4;--okline:#d6e7de;
+--out:#6a4a86;--outbg:#f7f2fb;--outline:#e4d9ee;
+}
+html,body{height:100%}
+body{font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;
+  display:flex;flex-direction:column;overflow:hidden;letter-spacing:-.005em}
+.proto-note{background:#141414;color:#fff;padding:7px 13px;font-size:10.5px;flex:none;line-height:1.35}
+.proto-note b{font-size:11px}
+.proto-note span{color:#918f8f}
+
+/* ---------- shared header ---------- */
+.topbar{background:var(--bg);padding:9px 12px;display:flex;align-items:center;gap:9px;flex:none;z-index:20}
+.mark{font-weight:600;font-size:15px;flex:none;letter-spacing:-.02em}
+.hbtn{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:1px solid var(--line2);
+  background:var(--panel);border-radius:11px;padding:7px 8px 7px 11px;font:inherit;text-align:left;
+  box-shadow:0 1px 1px rgba(20,20,20,.03);transition:.14s}
+.hbtn:active{transform:scale(.985);background:var(--bg)}
+.hb-t{flex:1;min-width:0;font-size:13px;font-weight:600;letter-spacing:-.01em;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb-c{flex:none;font-size:11px;font-weight:600;color:var(--accent);background:var(--accentbg);
+  border-radius:20px;padding:3px 8px;white-space:nowrap}
+.hb-x{flex:none;color:var(--ink4);font-size:8.5px}
+.mode{display:flex;background:var(--panel);border:1px solid var(--line2);border-radius:10px;padding:2px;flex:none}
+.mode button{border:none;background:none;font:inherit;font-size:13px;padding:6px 9px;border-radius:8px;
+  color:var(--ink3);transition:.15s;line-height:1}
+.mode button[aria-pressed="true"]{background:var(--accentbg);color:var(--accent)}
+
+/* ---------- CHAT ---------- */
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+body.form .scroll{display:none}
+.lane{padding:14px 15px 26px;max-width:640px;margin:0 auto}
+.ctx{margin-bottom:20px}
+.ctx h1{font-size:22px;letter-spacing:-.028em;line-height:1.15;font-weight:600;margin-bottom:5px}
+.ctx p{font-size:13.5px;color:var(--ink2);line-height:1.5}
+.trust{display:flex;align-items:center;gap:7px;margin-top:11px;font-size:12.5px;color:var(--ink3)}
+.trust .lk{flex:none;font-size:11px;opacity:.75}
+
+.msg{display:flex;gap:9px;margin-bottom:13px;align-items:flex-start}
+.avag{width:25px;height:25px;border-radius:50%;background:var(--accentbg);color:var(--accent);
+  display:grid;place-items:center;font-size:10px;font-weight:600;flex:none;margin-top:2px}
+.nm{font-size:11px;color:var(--ink3);margin-bottom:3px}
+.tx{background:#f3f3f1;border-radius:14px;padding:9px 13px;display:inline-block;color:var(--ink2);font-size:14px}
+.msg.me{flex-direction:row-reverse}
+.msg.me .tx{background:var(--accentbg);color:var(--ink)}
+
+/* ---------- FORM ---------- */
+.list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 15px 30px;display:none}
+body.form .list{display:block}
+.title{font-size:24px;letter-spacing:-.03em;line-height:1.14;font-weight:600;margin:8px 0 4px}
+.sub{font-size:13px;color:var(--ink3)}
+.grp{font-size:10px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink4);margin:22px 0 9px}
+
+/* ================================================================
+   THE FIELD — one component, both modes. This is the whole point.
+   ================================================================ */
+.f{background:var(--panel);border:1px solid var(--line2);border-radius:14px;
+  padding:15px 16px;transition:border-color .16s,box-shadow .16s;margin-bottom:10px}
+.f[data-st="done"]{background:var(--okbg);border-color:var(--okline)}
+.f[data-st="out"]{background:var(--outbg);border-color:var(--outline)}
+.f.open{border-color:var(--accent);box-shadow:0 0 0 3px var(--accentbg);padding:17px 16px 16px}
+/* in the thread the card is a sibling of the bubbles, never inside one */
+.lane .f{margin:2px 0 18px}
+
+.cap{font-size:11.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);
+  display:flex;align-items:center;gap:7px}
+.cap .tk{font-size:11px;color:var(--ok)}
+.f[data-st="out"] .cap .tk{color:var(--out)}
+.val{font-size:19px;letter-spacing:-.015em;padding-top:6px;color:var(--ink);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.f[data-st="out"] .val,.f[data-st="todo"] .val{font-size:15px;color:var(--ink3);letter-spacing:-.005em}
+
+.fold{display:none}
+.f.open .fold{display:block}
+.f.open .cap,.f.open .val{display:none}
+.lbl{font-size:17px;font-weight:500;letter-spacing:-.018em;line-height:1.3;margin-bottom:9px}
+.in{width:100%;font:inherit;font-size:19px;letter-spacing:-.015em;padding:6px 0 10px;
+  border:none;border-bottom:1.5px solid var(--line2);background:none;color:var(--ink);display:block}
+.in::placeholder{color:var(--ink4)}
+.in:focus{outline:none;border-bottom-color:var(--accent)}
+.meta{margin-top:11px;font-size:12.5px;color:var(--ink3);line-height:1.45}
+.meta .name{color:var(--ink2)}
+.meta .extra{display:block;margin-top:3px}
+.acts{display:flex;align-items:center;gap:14px;margin-top:17px}
+.go{border:none;background:var(--ink);color:#fff;border-radius:9px;padding:9px 18px;
+  font:inherit;font-size:13.5px;font-weight:600}
+.escs{display:flex;gap:14px;margin-left:auto}
+.esc{border:none;background:none;font:inherit;font-size:12.5px;color:var(--ink3);padding:3px 0}
+
+/* ---------- composer / footer ---------- */
+.composer{border-top:1px solid var(--line);background:var(--bg);padding:9px 13px calc(9px + env(safe-area-inset-bottom));flex:none}
+body.form .composer{display:none}
+.cin{display:flex;gap:7px;background:var(--panel);border:1px solid var(--line2);border-radius:22px;
+  padding:5px 5px 5px 14px;align-items:center;max-width:640px;margin:0 auto}
+.cin input{border:none;flex:1;padding:6px 0;background:transparent;font:inherit;font-size:16px}
+.cin input:focus{outline:none}
+.send{border:none;background:var(--ink);color:#fff;border-radius:50%;width:32px;height:32px;flex:none;font-size:14px}
+
+.foot{display:none;border-top:1px solid var(--line);background:var(--bg);
+  padding:12px 15px calc(12px + env(safe-area-inset-bottom));flex:none}
+body.form .foot{display:block}
+.frow{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.ft{font-size:14px;font-weight:600;letter-spacing:-.01em}
+.fs2{font-size:12.5px;color:var(--ink3);margin-left:auto}
+.track{height:2px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:12px}
+.track i{display:block;height:100%;width:100%;background:var(--ok);transform-origin:left center;
+  transform:scaleX(0);transition:transform .45s cubic-bezier(.4,0,.2,1)}
+.fsend{width:100%;border:none;background:var(--ink);color:#fff;border-radius:11px;padding:14px;
+  font:inherit;font-size:15px;font-weight:600;letter-spacing:-.01em}
+
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(8px);background:#141414;
+  color:#fff;font-size:12.5px;padding:10px 15px;border-radius:10px;opacity:0;pointer-events:none;
+  transition:.2s;z-index:200;max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="proto-note"><b>Chat &amp; form</b> <span>One field component, two modes. Toggle top-right &mdash; the open field is identical in both.</span></div>
+
+<div class="topbar">
+  <span class="mark">echo</span>
+  <button class="hbtn" id="hbtn">
+    <span class="hb-t" id="hbt"></span><span class="hb-c" id="hbc"></span><span class="hb-x">&#9660;</span>
+  </button>
+  <div class="mode" id="mode">
+    <button data-m="chat" aria-pressed="true" title="Chat">&#128172;</button>
+    <button data-m="form" aria-pressed="false" title="Form">&#9776;</button>
+  </div>
+</div>
+
+<div class="scroll" id="scroll"><div class="lane">
+  <div class="ctx">
+    <h1>Let&rsquo;s get Northwind provisioned</h1>
+    <p>Sarah needs six pieces of config. Most take a second &mdash; a couple might need your platform team, and that&rsquo;s fine.</p>
+    <div class="trust"><span class="lk">&#128274;</span><span>Encrypted on the way in. Sarah never sees secrets.</span></div>
+  </div>
+  <div id="feed"></div>
+</div></div>
+
+<div class="list" id="list">
+  <div class="title">Everything Sarah needs</div>
+  <div class="sub" id="sub"></div>
+  <div class="trust" style="margin:9px 0 20px"><span class="lk">&#128274;</span><span>Encrypted on the way in. Sarah never sees secrets.</span></div>
+  <div id="rows"></div>
+</div>
+
+<div class="composer"><div class="cin">
+  <input type="text" placeholder="Ask anything"><button class="send">&#8593;</button>
+</div></div>
+
+<div class="foot">
+  <div class="frow"><span class="ft" id="ft"></span><span class="fs2" id="fs2"></span></div>
+  <div class="track"><i id="track"></i></div>
+  <button class="fsend" id="fsend"></button>
+</div>
+
+<script>
+const F=[
+ {id:'billing',lab:'Billing contact',q:'Who should we bill?',v:'ap@northwind.co',st:'done',
+  say:'Two of these were already on file, so I filled them in. Correct me if I&rsquo;m wrong.'},
+ {id:'tech',lab:'Technical contact',q:'Who owns this integration?',v:'m.chen@northwind.co',st:'done'},
+ {id:'region',lab:'Data residency',q:'Where are most of your users?',v:'eu-central-1',st:'done',
+  say:'Next one is where your data should live. Easier if I ask it a different way.'},
+ {id:'sso',lab:'SSO / IdP URL',q:'What&rsquo;s your IdP metadata URL?',v:'Waiting on Priya',st:'out',
+  say:'SSO is out with Priya &mdash; she has a link to that one field.'},
+ {id:'hook',lab:'Webhook + secret',q:'Where should we send events?',v:'',st:'todo',secret:true,
+  say:'This is the one people usually get stuck on. It lives in your identity provider&rsquo;s console.'},
+ {id:'legacy',lab:'Legacy account ID',q:'Do you have a legacy account ID?',v:'',st:'todo',
+  extra:'Nobody has ever answered this one. Leave it blank and Sarah drops it.'},
+];
+let open=null;
+const $=i=>document.getElementById(i);
+const DONE=()=>F.filter(f=>f.st==='done').length;
+const LEFT=()=>F.filter(f=>f.st==='todo').length;
+const OUT =()=>F.filter(f=>f.st==='out').length;
+const NEXT=()=>F.find(f=>f.st==='todo')||F[0];
+const TK={done:'✓',out:'→',todo:''};
+let tt;const toast=document.createElement('div');toast.className='toast';document.body.appendChild(toast);
+function say(m){toast.textContent=m;toast.classList.add('on');clearTimeout(tt);
+  tt=setTimeout(()=>toast.classList.remove('on'),2100)}
+
+/* one renderer, used by both modes */
+function fieldHTML(f){
+  return `<div class="f ${open===f.id?'open':''}" data-st="${f.st}" id="f-${f.id}" onclick="tap('${f.id}')">
+    <div class="cap">${f.lab}${TK[f.st]?`<span class="tk">${TK[f.st]}</span>`:''}</div>
+    <div class="val">${f.st==='done'?(f.secret?'••••••••••':f.v)
+      :f.st==='out'?f.v+' · she has a link to this one field':'Tap to answer'}</div>
+    ${f.st==='out'?'':`<div class="fold">
+      <div class="lbl">${f.q}</div>
+      <input class="in" id="in-${f.id}" placeholder="${f.id==='hook'?'https://northwind.co/hooks/…':'Your answer'}">
+      <div class="meta"><span class="name">${f.lab}</span>${f.extra?`<span class="extra">${f.extra}</span>`:''}</div>
+      <div class="acts"><button class="go" onclick="save(event,'${f.id}')">Save</button>
+        <span class="escs">
+          <button class="esc" onclick="esc(event,'talk')">Ask</button>
+          <button class="esc" onclick="esc(event,'skip')">Skip</button>
+          <button class="esc" onclick="esc(event,'fwd')">Forward</button>
+        </span></div>
+    </div>`}
+  </div>`;
+}
+function bubble(html){
+  return `<div class="msg"><span class="avag">A</span><div>
+    <div class="nm">Sarah&rsquo;s agent</div><div class="tx">${html}</div></div></div>`;
+}
+function paint(){
+  $('hbt').textContent=NEXT().lab;
+  $('hbc').textContent=LEFT()?LEFT()+' left':'done';
+  $('sub').textContent=DONE()+' of '+F.length+' settled · '+LEFT()+' still need you';
+  $('ft').textContent=LEFT()?LEFT()+' left to fill':'Nothing left to fill';
+  $('fs2').textContent=DONE()+' settled'+(OUT()?' · '+OUT()+' with Priya':'');
+  $('track').style.transform='scaleX('+(DONE()/F.length)+')';
+  $('fsend').textContent=LEFT()?'Save what I have':'Save and send to Sarah';
+
+  // CHAT — agent talk, then the same field card as a sibling
+  $('feed').innerHTML=F.map(f=>(f.say?bubble(f.say):'')+fieldHTML(f)).join('');
+
+  // FORM — the same cards, grouped
+  const todo=F.filter(f=>f.st==='todo'), rest=F.filter(f=>f.st!=='todo');
+  $('rows').innerHTML=
+    (todo.length?'<div class="grp">Needs you</div>'+todo.map(fieldHTML).join(''):'')+
+    (rest.length?'<div class="grp">Settled</div>'+rest.map(fieldHTML).join(''):'');
+}
+window.tap=id=>{
+  const f=F.find(x=>x.id===id);
+  if(f.st==='out')return say('Priya has this one');
+  open = open===id ? null : id;
+  paint();
+  if(open){
+    const el=document.querySelector((document.body.classList.contains('form')?'.list':'.scroll')+' #in-'+id)
+      || $('in-'+id);
+    if(el){ if(f.st==='done'&&!f.secret)el.value=f.v; el.focus();
+      requestAnimationFrame(()=>el.closest('.f').scrollIntoView({block:'center',behavior:'smooth'})); }
+  }
+};
+window.save=(e,id)=>{
+  e.stopPropagation();
+  const f=F.find(x=>x.id===id);
+  const box=e.target.closest('.f').querySelector('.in');
+  const v=box.value.trim();
+  if(!v)return say('Nothing to save yet');
+  f.v=v;f.st='done';open=null;paint();say('Saved · tap to edit any time');
+};
+window.esc=(e,k)=>{e.stopPropagation();
+  say(k==='talk'?'The agent picks it up from here'
+    :k==='skip'?'Parked — stays on your list':'Sends this one field to someone else')};
+$('hbtn').onclick=()=>say('Opens the full index');
+$('fsend').onclick=()=>say(LEFT()?'Saved · Sarah sees what you have':'Sent to Sarah');
+document.querySelectorAll('.mode button').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('.mode button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    document.body.classList.toggle('form',b.dataset.m==='form');
+    paint();
+  };
+});
+paint();
+tap('hook');
+</script>
+</body>
+</html>

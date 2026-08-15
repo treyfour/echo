@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Echo nav &middot; Option 1: Tick index</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#fbfbfa;--panel:#fff;--ink:#1a1a1a;--ink2:#6b6b6b;--ink3:#a0a09c;
+--line:#e6e6e3;--line2:#d2d2ce;
+--agent:#43536f;--agentbg:#eef1f7;
+--sarah:#7a5f42;--sarahbg:#f6efe6;
+--out:#61457a;--outbg:#f4eef8;
+--ok:#33624a;--okbg:#eef5f1;
+--r:9px;
+}
+body{font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+.proto-note{background:#1a1a1a;color:#fff;padding:10px 18px;font-size:12px;display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+.proto-note b{font-size:13px}
+.proto-note span{color:#9a9a9a}
+.topbar{background:var(--panel);border-bottom:1px solid var(--line);padding:11px 20px;
+  display:flex;align-items:center;gap:13px;position:relative;z-index:30}
+.mark{font-weight:600;letter-spacing:-.01em}
+.crumb{color:var(--ink3);font-size:13px}
+.av{width:25px;height:25px;border-radius:50%;background:#d8d8d4;display:grid;place-items:center;
+  font-size:10.5px;font-weight:600;color:#555;flex:none}
+.av.ag{background:var(--agentbg);color:var(--agent)}
+.av.sk{background:var(--sarahbg);color:var(--sarah)}
+.who{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink2)}
+
+.stage{min-height:calc(100vh - 210px);position:relative}
+.lane{max-width:640px;margin:0 auto;padding:26px 28px 40px}
+.msg{display:flex;gap:10px;margin-bottom:15px;align-items:flex-start}
+.nm{font-size:11.5px;color:var(--ink3);margin-bottom:3px}
+.tx{background:#f2f2f0;border-radius:13px;padding:9px 13px;display:inline-block;color:var(--ink2);font-size:13.5px}
+.card{border:1px solid var(--agent);box-shadow:0 0 0 3px var(--agentbg);background:var(--panel);
+  border-radius:var(--r);margin:6px 0 20px;overflow:hidden}
+.card-h{padding:11px 13px;display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--line)}
+.card-h .lab{font-weight:600;font-size:12.5px}
+.turn{margin-left:auto;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--agent);background:var(--agentbg);padding:3px 8px;border-radius:10px}
+.card-b{padding:13px}
+.qhead{font-size:17px;font-weight:600;letter-spacing:-.015em;margin-bottom:2px}
+.qsub{font-size:12px;color:var(--ink3);margin-bottom:11px}
+input[type=text]{width:100%;font:inherit;padding:9px 11px;border:1px solid var(--line2);border-radius:6px;background:#fff}
+input:focus{outline:2px solid var(--agent);outline-offset:-1px}
+.hatches{display:flex;align-items:center;margin-top:11px;padding-top:9px;border-top:1px solid var(--line)}
+.hatch{border:none;background:none;font:inherit;font-size:12px;color:var(--ink3);cursor:pointer;padding:3px 8px;border-radius:5px}
+.hatch:first-child{padding-left:0}
+.hatch:hover{color:var(--ink);background:#f5f5f3}
+.hatch:not(:last-child)::after{content:'\00b7';margin-left:8px;color:var(--line2)}
+
+.composer{border-top:1px solid var(--line);background:var(--panel);padding:12px 20px;position:relative;z-index:25}
+.cwrap{max-width:640px;margin:0 auto}
+.cin{display:flex;gap:8px;background:var(--bg);border:1px solid var(--line2);border-radius:10px;
+  padding:7px 7px 7px 13px;align-items:center}
+.cin input{border:none;flex:1;padding:5px 0;background:transparent;font:inherit}
+.cin input:focus{outline:none}
+.send{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:7px;padding:6px 13px;
+  font:inherit;font-size:12.5px;font-weight:500;cursor:pointer}
+
+/* state colours shared by every direction */
+.sw-done{background:var(--ok)}
+.sw-out{background:var(--out)}
+.sw-cur{background:var(--agent)}
+.sw-todo{background:var(--line2)}
+
+.shareb{border:none;background:none;cursor:pointer;color:var(--ink3);padding:3px 5px;border-radius:5px;
+  font:inherit;font-size:11.5px;opacity:0;transition:.13s;flex:none}
+.shareb:hover{color:var(--ink);background:#f0f0ee}
+.row:hover .shareb,.row:focus-within .shareb{opacity:1}
+
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(8px);background:#1a1a1a;color:#fff;
+  font-size:12.5px;padding:9px 15px;border-radius:9px;opacity:0;pointer-events:none;transition:.2s;z-index:120;
+  box-shadow:0 8px 26px rgba(0,0,0,.2);max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.ticks{position:fixed;left:0;top:96px;bottom:0;width:56px;z-index:40;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:11px;padding:20px 0}
+.ticks::before{content:attr(data-left);position:absolute;top:26px;left:50%;transform:translateX(-50%);
+  font-size:10px;font-weight:700;color:var(--ink3);letter-spacing:.04em;white-space:nowrap}
+.tick{height:3px;border-radius:2px;transition:width .2s cubic-bezier(.4,0,.2,1),background .2s;cursor:pointer}
+.tick.w-done{width:15px}
+.tick.w-out{width:19px}
+.tick.w-todo{width:11px}
+.tick.w-cur{width:27px;height:4px}
+.ticks:hover .tick{opacity:.35}
+.panel{position:fixed;left:12px;top:50%;transform:translate(-14px,-50%) scale(.97);z-index:41;
+  background:var(--panel);border:1px solid var(--line2);border-radius:13px;padding:9px;width:296px;
+  box-shadow:0 14px 40px rgba(26,26,26,.15);opacity:0;pointer-events:none;
+  transition:opacity .2s ease,transform .22s cubic-bezier(.4,0,.2,1)}
+.navwrap:hover .panel,.panel:hover{opacity:1;pointer-events:auto;transform:translate(0,-50%) scale(1)}
+.ptitle{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);padding:6px 9px 7px;font-weight:700}
+.row{display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:8px;cursor:pointer}
+.row:hover{background:var(--bg)}
+.row.cur{background:var(--agentbg)}
+.pip{width:7px;height:7px;border-radius:50%;flex:none}
+.rl{flex:1;min-width:0;font-size:13px}
+.rv{font-size:11px;color:var(--ink3)}
+@media(max-width:760px){.ticks{display:none}}
+</style>
+</head>
+<body>
+<div class="proto-note"><b>Nav 1 &middot; Tick index</b><span>Notion-style. Collapsed to a column of state-coloured lines; hover the strip to expand it into a floating card.</span></div>
+<div class="topbar">
+  <span class="mark">echo</span>
+  <span class="crumb">Northwind &times; Meridian</span>
+  <div class="who"><span class="av sk">SK</span>Sarah&rsquo;s agent is guiding</div>
+</div>
+<div class="navwrap">
+  <div class="ticks" id="ticks" data-left=""></div>
+  <div class="panel"><div class="ptitle" id="ptitle"></div><div id="rows"></div></div>
+</div>
+  <div class="stage" id="stage">
+    <div class="lane">
+      <div class="msg"><span class="av ag">A</span><div><div class="nm">Sarah's agent</div>
+        <div class="tx">Three are settled and SSO is out with Priya. One left after this.</div></div></div>
+      <div class="msg"><span class="av ag">A</span><div><div class="nm">Sarah's agent</div>
+        <div class="tx">This one has a secret in it, so it goes straight into Meridian's vault.</div></div></div>
+      <div class="card">
+        <div class="card-h"><span class="lab">Webhook + signing secret</span><span class="turn">Your turn</span></div>
+        <div class="card-b">
+          <div class="qhead">Where should we send events?</div>
+          <div class="qsub">Encrypted on entry &mdash; Sarah never sees the secret</div>
+          <input type="text" placeholder="https://northwind.co/hooks/meridian">
+          <div class="hatches">
+            <button class="hatch">Talk it through</button>
+            <button class="hatch">Skip for now</button>
+            <button class="hatch">Forward to someone</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<div class="composer"><div class="cwrap">
+  <div class="cin"><input type="text" placeholder="Ask anything &mdash; the agent answers instantly"><button class="send">Send</button></div>
+</div></div>
+<script>
+const F=[
+ {id:'billing', lab:'Billing contact',        v:'ap@northwind.co',  st:'done'},
+ {id:'tech',    lab:'Technical contact',      v:'autofilled',       st:'done'},
+ {id:'region',  lab:'Data residency region',  v:'eu-central-1',     st:'done'},
+ {id:'sso',     lab:'SSO / IdP metadata URL', v:'with Priya',       st:'out'},
+ {id:'hook',    lab:'Webhook + signing secret',v:'you are here',    st:'cur'},
+ {id:'legacy',  lab:'Legacy account ID',      v:'not yet',          st:'todo'},
+];
+const LEFT=()=>F.filter(f=>f.st==='cur'||f.st==='todo').length;
+const CUR =()=>F.find(f=>f.st==='cur');
+const toast=document.createElement('div');toast.className='toast';document.body.appendChild(toast);
+let tt;
+function say(msg){toast.textContent=msg;toast.classList.add('on');clearTimeout(tt);
+  tt=setTimeout(()=>toast.classList.remove('on'),2400)}
+window.share=(e,id)=>{
+  e.stopPropagation();
+  const f=F.find(x=>x.id===id);
+  say('Link copied \u2014 whoever opens it sees only \u201c'+f.lab+'\u201d');
+};
+window.jump=id=>{
+  const f=F.find(x=>x.id===id);
+  if(f.st==='done'){say('\u201c'+f.lab+'\u201d is settled \u2014 '+f.v);return}
+  F.forEach(x=>{if(x.st==='cur')x.st='todo'});
+  f.st='cur';f.v='you are here';
+  paint();say('Jumped to \u201c'+f.lab+'\u201d');
+};
+
+function paint(){
+  const t=document.getElementById('ticks');
+  t.innerHTML='';t.dataset.left=LEFT()+' left';
+  F.forEach(f=>{
+    const d=document.createElement('div');
+    d.className='tick sw-'+f.st+' w-'+f.st;d.title=f.lab;d.onclick=()=>jump(f.id);
+    t.appendChild(d);
+  });
+  document.getElementById('ptitle').textContent=LEFT()+' left to fill \u00b7 you are on '+CUR().lab;
+  const r=document.getElementById('rows');r.innerHTML='';
+  F.forEach(f=>{
+    const d=document.createElement('div');
+    d.className='row'+(f.st==='cur'?' cur':'');d.onclick=()=>jump(f.id);
+    d.innerHTML=`<span class="pip sw-${f.st}"></span>
+      <span class="rl">${f.lab}<div class="rv">${f.v}</div></span>
+      <button class="shareb" onclick="share(event,'${f.id}')">Share</button>`;
+    r.appendChild(d);
+  });
+}
+paint();
+</script>
+</body>
+</html>

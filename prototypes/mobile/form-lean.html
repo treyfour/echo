@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Echo — lean field</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+--bg:#fcfcfb;--panel:#fff;--ink:#141414;--ink2:#5f5f5c;--ink3:#a3a39e;--ink4:#c8c8c3;
+--line:#eaeae6;--line2:#dcdcd6;
+--accent:#2f4858;--accentbg:#eef2f4;
+--ok:#2e6b4f;--okbg:#f2f7f4;--okline:#d6e7de;
+--out:#6a4a86;--outbg:#f7f2fb;--outline:#e4d9ee;
+}
+html,body{height:100%}
+body{font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;
+  display:flex;flex-direction:column;overflow:hidden;letter-spacing:-.005em;padding-bottom:46px}
+.proto-note{background:#141414;color:#fff;padding:7px 13px;font-size:10.5px;flex:none;line-height:1.35}
+.proto-note b{font-size:11px}
+.proto-note span{color:#918f8f}
+
+.topbar{background:var(--bg);padding:9px 14px;display:flex;align-items:center;gap:11px;flex:none;z-index:20}
+.mark{font-weight:600;font-size:15px;flex:none;letter-spacing:-.02em}
+.hbtn{flex:1;min-width:0;display:flex;align-items:center;gap:9px;border:1px solid var(--line2);
+  background:var(--panel);border-radius:11px;padding:7px 9px 7px 12px;font:inherit;text-align:left;
+  box-shadow:0 1px 1px rgba(20,20,20,.03);transition:.14s}
+.hbtn:active{transform:scale(.985);background:var(--bg)}
+.hb-t{flex:1;min-width:0;font-size:13.5px;font-weight:600;letter-spacing:-.01em;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb-c{flex:none;font-size:11.5px;font-weight:600;color:var(--accent);background:var(--accentbg);
+  border-radius:20px;padding:3px 9px;white-space:nowrap}
+.hb-x{flex:none;color:var(--ink4);font-size:9px}
+.av{width:27px;height:27px;border-radius:50%;background:#f0ece5;color:#7a5f42;
+  display:grid;place-items:center;font-size:10.5px;font-weight:600;flex:none}
+
+.list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 15px 250px}
+.title{font-size:26px;letter-spacing:-.032em;line-height:1.12;font-weight:600;margin:8px 0 4px}
+.sub{font-size:13px;color:var(--ink3);margin-bottom:22px}
+.grp{font-size:10px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink4);margin:22px 0 9px}
+.grp:first-of-type{margin-top:0}
+
+.f{background:var(--panel);border:1px solid var(--line2);border-radius:14px;margin-bottom:10px;
+  padding:15px 16px;transition:border-color .16s,box-shadow .16s}
+.f[data-st="done"]{background:var(--okbg);border-color:var(--okline)}
+.f[data-st="out"]{background:var(--outbg);border-color:var(--outline)}
+.f.open{border-color:var(--accent);box-shadow:0 0 0 3px var(--accentbg);padding:17px 16px 16px}
+
+/* collapsed row — identical in every treatment */
+.cap{font-size:11.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);
+  display:flex;align-items:center;gap:7px}
+.cap .tk{font-size:11px;color:var(--ok)}
+.f[data-st="out"] .cap .tk{color:var(--out)}
+.val{font-size:19px;letter-spacing:-.015em;padding-top:6px;color:var(--ink);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.f[data-st="out"] .val,.f[data-st="todo"] .val{font-size:15px;color:var(--ink3);letter-spacing:-.005em}
+
+/* expanded parts — treatments reorder and hide these */
+.lbl{font-size:17px;font-weight:500;letter-spacing:-.018em;line-height:1.3;color:var(--ink)}
+.eyebrow{font-size:10.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink4)}
+.in{width:100%;font:inherit;font-size:19px;letter-spacing:-.015em;padding:6px 0 10px;
+  border:none;border-bottom:1.5px solid var(--line2);background:none;color:var(--ink);display:block}
+.in::placeholder{color:var(--ink4)}
+.in:focus{outline:none;border-bottom-color:var(--accent)}
+.help{font-size:12.5px;color:var(--ink3);line-height:1.45}
+.acts{display:flex;align-items:center;gap:14px}
+.go{border:none;background:var(--ink);color:#fff;border-radius:9px;padding:9px 18px;
+  font:inherit;font-size:13.5px;font-weight:600}
+.escs{display:flex;gap:14px;margin-left:auto}
+.esc{border:none;background:none;font:inherit;font-size:12.5px;color:var(--ink3);padding:3px 0}
+.fold{display:none}
+.f.open .fold{display:block}
+.f.open .cap,.f.open .val{display:none}
+
+/* ---- A · the question is the label. one label, one input. ---- */
+body.t-a .eyebrow{display:none}
+body.t-a .lbl{margin-bottom:9px}
+body.t-a .in{margin-bottom:11px}
+body.t-a .help{margin-bottom:16px}
+
+/* ---- B · plain form field. short label, question demoted to help. ---- */
+body.t-b .lbl{font-size:15px;font-weight:600;letter-spacing:-.01em;margin-bottom:8px}
+body.t-b .eyebrow{display:none}
+body.t-b .in{margin-bottom:9px}
+body.t-b .help{margin-bottom:16px}
+
+/* ---- C · eyebrow kept, but given real air ---- */
+body.t-c .eyebrow{display:block;margin-bottom:11px}
+body.t-c .lbl{font-size:18px;font-weight:600;letter-spacing:-.022em;margin-bottom:13px}
+body.t-c .in{margin-bottom:11px}
+body.t-c .help{margin-bottom:16px}
+
+/* ---- D · what it looks like now ---- */
+body.t-d .eyebrow{display:block;margin-bottom:1px;font-size:11.5px;letter-spacing:.07em;color:var(--ink3)}
+body.t-d .lbl{font-size:17px;font-weight:500;margin-bottom:7px}
+body.t-d .in{margin-bottom:10px}
+body.t-d .help{margin-bottom:14px}
+
+.foot{position:fixed;left:0;right:0;bottom:46px;background:var(--bg);border-top:1px solid var(--line);
+  padding:12px 15px;z-index:40}
+.frow{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.ft{font-size:14px;font-weight:600;letter-spacing:-.01em}
+.fs2{font-size:12.5px;color:var(--ink3);margin-left:auto}
+.track{height:2px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:12px}
+.track i{display:block;height:100%;width:100%;background:var(--ok);transform-origin:left center;
+  transform:scaleX(0);transition:transform .45s cubic-bezier(.4,0,.2,1)}
+.send{width:100%;border:none;background:var(--ink);color:#fff;border-radius:11px;padding:14px;
+  font:inherit;font-size:15px;font-weight:600;letter-spacing:-.01em}
+
+.sw{position:fixed;left:0;right:0;bottom:0;z-index:120;background:#141414;
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:flex;gap:6px;align-items:center;overflow-x:auto}
+.sw h4{font-size:9px;text-transform:uppercase;letter-spacing:.09em;color:#8d8d8d;font-weight:700;flex:none;margin-right:3px}
+.sw button{flex:none;border:1px solid #313131;background:#212121;color:#dcdcdc;
+  font:inherit;font-size:11.5px;padding:7px 11px;border-radius:7px;white-space:nowrap}
+.sw button[aria-pressed="true"]{background:#fff;color:#141414;border-color:#fff;font-weight:600}
+
+.toast{position:fixed;left:50%;bottom:206px;transform:translateX(-50%) translateY(8px);background:#141414;
+  color:#fff;font-size:12.5px;padding:10px 15px;border-radius:10px;opacity:0;pointer-events:none;
+  transition:.2s;z-index:200;max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body class="t-a">
+<div class="proto-note"><b>Lean field</b> <span>Only the expanded state changes. D is the cramped version.</span></div>
+
+<div class="topbar">
+  <span class="mark">echo</span>
+  <button class="hbtn" id="hbtn">
+    <span class="hb-t" id="hbt"></span><span class="hb-c" id="hbc"></span><span class="hb-x">&#9660;</span>
+  </button>
+  <span class="av">SK</span>
+</div>
+
+<div class="list">
+  <div class="title">Everything Sarah needs</div>
+  <div class="sub" id="sub"></div>
+  <div id="rows"></div>
+</div>
+
+<div class="foot">
+  <div class="frow"><span class="ft" id="ft"></span><span class="fs2" id="fs2"></span></div>
+  <div class="track"><i id="track"></i></div>
+  <button class="send" id="send"></button>
+</div>
+
+<div class="sw">
+  <h4>Expanded</h4>
+  <button data-t="t-a" aria-pressed="true">A &middot; Question is the label</button>
+  <button data-t="t-b" aria-pressed="false">B &middot; Plain form field</button>
+  <button data-t="t-c" aria-pressed="false">C &middot; Eyebrow with air</button>
+  <button data-t="t-d" aria-pressed="false">D &middot; Current</button>
+</div>
+
+<script>
+const F=[
+ {id:'billing',lab:'Billing contact',q:'Who should we bill?',h:'Invoices and receipts go here.',
+  v:'ap@northwind.co',st:'done'},
+ {id:'tech',lab:'Technical contact',q:'Who owns this integration?',h:'For incident and API notices.',
+  v:'m.chen@northwind.co',st:'done'},
+ {id:'region',lab:'Data residency',q:'Where are most of your users?',
+  h:'Sarah needs a data residency region — this is the easier way to get there.',v:'eu-central-1',st:'done'},
+ {id:'sso',lab:'SSO / IdP URL',q:'',h:'',v:'Waiting on Priya',st:'out'},
+ {id:'hook',lab:'Webhook + secret',q:'Where should we send events?',
+  h:'Encrypted on entry — Sarah never sees the secret.',v:'',st:'todo',secret:true},
+ {id:'legacy',lab:'Legacy account ID',q:'Do you have a legacy account ID?',
+  h:'Nobody has ever answered this one. Leave it blank and Sarah drops it.',v:'',st:'todo'},
+];
+let open=null;
+const $=i=>document.getElementById(i);
+const DONE=()=>F.filter(f=>f.st==='done').length;
+const LEFT=()=>F.filter(f=>f.st==='todo').length;
+const OUT =()=>F.filter(f=>f.st==='out').length;
+const NEXT=()=>F.find(f=>f.st==='todo')||F[0];
+const TK={done:'✓',out:'→',todo:''};
+let tt;const toast=document.createElement('div');toast.className='toast';document.body.appendChild(toast);
+function say(m){toast.textContent=m;toast.classList.add('on');clearTimeout(tt);
+  tt=setTimeout(()=>toast.classList.remove('on'),2100)}
+
+// B uses the short label and pushes the question into help text
+function labelFor(f){
+  return document.body.classList.contains('t-b') ? f.lab : f.q;
+}
+function helpFor(f){
+  return document.body.classList.contains('t-b') ? f.q+' '+f.h : f.h;
+}
+function paint(){
+  $('hbt').textContent=NEXT().lab;
+  $('hbc').textContent=LEFT()?LEFT()+' left':'done';
+  $('sub').textContent=DONE()+' of '+F.length+' settled · '+LEFT()+' still need you';
+  $('ft').textContent=LEFT()?LEFT()+' left to fill':'Nothing left to fill';
+  $('fs2').textContent=DONE()+' settled'+(OUT()?' · '+OUT()+' with Priya':'');
+  $('track').style.transform='scaleX('+(DONE()/F.length)+')';
+  $('send').textContent=LEFT()?'Save what I have':'Save and send to Sarah';
+  const todo=F.filter(f=>f.st==='todo'), rest=F.filter(f=>f.st!=='todo');
+  const one=f=>`<div class="f ${open===f.id?'open':''}" data-st="${f.st}" id="f-${f.id}" onclick="tap('${f.id}')">
+    <div class="cap">${f.lab}${TK[f.st]?`<span class="tk">${TK[f.st]}</span>`:''}</div>
+    <div class="val">${f.st==='done'?(f.secret?'••••••••••':f.v)
+      :f.st==='out'?f.v+' · she has a link to this one field':'Tap to answer'}</div>
+    ${f.st==='out'?'':`<div class="fold">
+      <div class="eyebrow">${f.lab}</div>
+      <div class="lbl">${labelFor(f)}</div>
+      <input class="in" id="in-${f.id}" placeholder="${f.id==='hook'?'https://northwind.co/hooks/…':'Your answer'}">
+      <div class="help">${helpFor(f)}</div>
+      <div class="acts"><button class="go" onclick="save(event,'${f.id}')">Save</button>
+        <span class="escs">
+          <button class="esc" onclick="esc(event,'talk')">Ask</button>
+          <button class="esc" onclick="esc(event,'skip')">Skip</button>
+          <button class="esc" onclick="esc(event,'fwd')">Forward</button>
+        </span></div>
+    </div>`}
+  </div>`;
+  $('rows').innerHTML=
+    (todo.length?'<div class="grp">Needs you</div>'+todo.map(one).join(''):'')+
+    (rest.length?'<div class="grp">Settled</div>'+rest.map(one).join(''):'');
+}
+window.tap=id=>{
+  const f=F.find(x=>x.id===id);
+  if(f.st==='out')return say('Priya has this one');
+  const wasOpen=open===id;
+  open = wasOpen ? null : id;
+  paint();
+  if(open){
+    const el=$('in-'+id);
+    if(el){ if(f.st==='done'&&!f.secret)el.value=f.v; el.focus(); }
+    requestAnimationFrame(()=>$('f-'+id).scrollIntoView({block:'center',behavior:'smooth'}));
+  }
+};
+window.save=(e,id)=>{
+  e.stopPropagation();
+  const f=F.find(x=>x.id===id), v=$('in-'+id).value.trim();
+  if(!v)return say('Nothing to save yet');
+  f.v=v;f.st='done';open=null;paint();say('Saved · tap to edit any time');
+};
+window.esc=(e,k)=>{e.stopPropagation();
+  say(k==='talk'?'Opens Chat so the agent can walk you through it'
+    :k==='skip'?'Parked — stays on your list':'Sends this one field to someone else')};
+$('hbtn').onclick=()=>say('Opens the full index');
+$('send').onclick=()=>say(LEFT()?'Saved · Sarah sees what you have':'Sent to Sarah');
+document.querySelectorAll('.sw button').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('.sw button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    document.body.className=b.dataset.t;
+    paint();
+  };
+});
+paint();
+// open the webhook field so the expanded state is what you land on
+tap('hook');
+</script>
+</body>
+</html>

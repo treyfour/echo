@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Echo — the scope panel on a phone</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#fbfbfa;--panel:#fff;--ink:#1a1a1a;--ink2:#6b6b6b;--ink3:#a0a09c;
+--line:#e6e6e3;--line2:#d2d2ce;--agent:#43536f;--agentbg:#eef1f7;
+--sarah:#7a5f42;--sarahbg:#f6efe6;--out:#61457a;--ok:#33624a;
+}
+body{font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;padding:38px 26px 80px}
+.wrap{max-width:1400px;margin:0 auto}
+h1{font-size:25px;letter-spacing:-.02em;margin-bottom:5px}
+.sub{color:var(--ink2);max-width:700px}
+.brief{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:14px 16px;font-size:13px;margin:22px 0 30px;max-width:880px}
+.brief ul{margin:8px 0 0 18px;color:var(--ink2)}
+.brief li{margin:3px 0}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:11px;padding-top:11px;border-top:1px solid var(--line);font-size:12.5px}
+.lg{display:flex;align-items:center;gap:7px;color:var(--ink2)}
+.ic{width:19px;height:19px;border-radius:50%;display:grid;place-items:center;font-size:10px;
+  font-weight:700;color:#fff;border:1.5px solid var(--line2)}
+.ic.done{background:var(--ok);border-color:var(--ok)}
+.ic.out{background:var(--out);border-color:var(--out)}
+.ic.cur{background:var(--panel);border-color:var(--agent);border-width:2.5px;box-shadow:0 0 0 2.5px var(--agentbg)}
+.ic.todo{background:transparent}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:22px}
+.opt{display:flex;flex-direction:column;gap:12px}
+.oh .n{font-size:11px;font-weight:700;letter-spacing:.07em;color:var(--ink3);text-transform:uppercase}
+.oh h2{font-size:16.5px;letter-spacing:-.015em;margin:3px 0 5px}
+.oh p{font-size:12.5px;color:var(--ink2)}
+.phone{width:100%;max-width:330px;aspect-ratio:390/800;background:#1a1a1a;border-radius:34px;
+  padding:9px;box-shadow:0 12px 38px rgba(26,26,26,.19);align-self:center}
+.phone iframe{width:100%;height:100%;border:0;border-radius:26px;background:var(--bg);display:block}
+.tr{font-size:12px;display:grid;grid-template-columns:auto 1fr;gap:4px 9px}
+.tr .k{color:var(--ok);font-weight:600}
+.tr .k.bad{color:#b42318}
+.open{align-self:flex-start;border:1px solid var(--ink);background:var(--ink);color:#fff;
+  border-radius:7px;padding:7px 15px;font-size:12.5px;font-weight:500;text-decoration:none}
+.open:hover{opacity:.86}
+.note{margin-top:36px;font-size:12.5px;color:var(--ink3);max-width:820px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>The scope panel on a phone</h1>
+  <p class="sub">Eight directions, all mobile-first. Every one opens expanded, uses a real checkmark rather than a coloured dot, collapses, and can hand a single field to someone else.</p>
+
+  <div class="brief">
+    <b>What changed from the desktop round.</b>
+    <ul>
+      <li><b>Real completion state.</b> A green ✓ for settled, a violet → for out with someone, a ring for where you are, an empty circle for not yet.</li>
+      <li><b>Opens expanded.</b> The responder sees the whole ask before doing anything; collapsing is available but optional.</li>
+      <li><b>Thumb-sized targets.</b> Every row is at least 48px tall, and Share is a real button rather than a hover-only affordance.</li>
+    </ul>
+    <div class="legend">
+      <span class="lg"><span class="ic done">✓</span> settled</span>
+      <span class="lg"><span class="ic out">→</span> out with someone</span>
+      <span class="lg"><span class="ic cur"></span> you are here</span>
+      <span class="lg"><span class="ic todo"></span> not yet</span>
+    </div>
+  </div>
+
+  <div class="grid">
+
+    <div class="opt">
+      <div class="oh"><div class="n">Mobile 1</div><h2>Bottom sheet</h2>
+        <p>The native phone idiom. Drag the handle between full, half, and a summary bar. Snaps to the nearest.</p></div>
+      <div class="phone"><iframe src="option-1-bottom-sheet.html" title="Bottom sheet"></iframe></div>
+      <div class="tr">
+        <span class="k">+</span><span>Muscle memory from every iOS and Android app</span>
+        <span class="k">+</span><span>Three heights, so the user picks how much scope to see</span>
+        <span class="k bad">−</span><span>Covers the composer and the field while expanded</span>
+      </div>
+      <a class="open" href="option-1-bottom-sheet.html">Open full size</a>
+    </div>
+
+    <div class="opt">
+      <div class="oh"><div class="n">Mobile 2</div><h2>Collapsible float card</h2>
+        <p>Floats over the conversation near the top. Tapping the header collapses it to a slim status strip in place.</p></div>
+      <div class="phone"><iframe src="option-2-float-card.html" title="Float card"></iframe></div>
+      <div class="tr">
+        <span class="k">+</span><span>Collapsed and expanded are the same object, so the transition reads</span>
+        <span class="k">+</span><span>Identical behaviour on desktop; one component, not two</span>
+        <span class="k bad">−</span><span>Top of screen is the hardest place to reach one-handed</span>
+      </div>
+      <a class="open" href="option-2-float-card.html">Open full size</a>
+    </div>
+
+    <div class="opt">
+      <div class="oh"><div class="n">Mobile 3</div><h2>Tap to full screen</h2>
+        <p>An always-there status bar under the composer. Tapping anywhere on it opens a full-screen index with search.</p></div>
+      <div class="phone"><iframe src="option-3-tap-fullscreen.html" title="Tap to full screen"></iframe></div>
+      <div class="tr">
+        <span class="k">+</span><span>Never covers anything; the bar sits below the composer</span>
+        <span class="k">+</span><span>Biggest tap target of the five, and search scales past six fields</span>
+        <span class="k bad">−</span><span>Full screen is a bigger jump than a peek; heavier to enter and leave</span>
+      </div>
+      <a class="open" href="option-3-tap-fullscreen.html">Open full size</a>
+    </div>
+
+    <div class="opt">
+      <div class="oh"><div class="n">Mobile 4</div><h2>Thumb dock</h2>
+        <p>A swipeable dock of field cards in the thumb zone. The current card is centred; swipe sideways to browse.</p></div>
+      <div class="phone"><iframe src="option-4-thumb-dock.html" title="Thumb dock"></iframe></div>
+      <div class="tr">
+        <span class="k">+</span><span>Sits exactly where the thumb rests, and swiping beats tapping</span>
+        <span class="k">+</span><span>Shows the next field is coming without opening anything</span>
+        <span class="k bad">−</span><span>Only two or three fields visible at once; worst at "what is left"</span>
+      </div>
+      <a class="open" href="option-4-thumb-dock.html">Open full size</a>
+    </div>
+
+    <div class="opt">
+      <div class="oh"><div class="n">Mobile 5</div><h2>In-flow header</h2>
+        <p>No overlay anywhere. A collapsible block at the top of the conversation, plus a sticky summary once you scroll past it.</p></div>
+      <div class="phone"><iframe src="option-5-inflow-header.html" title="In-flow header"></iframe></div>
+      <div class="tr">
+        <span class="k">+</span><span>Nothing ever covers the question you are answering</span>
+        <span class="k">+</span><span>No z-index, no gestures, no edge cases</span>
+        <span class="k bad">−</span><span>Scrolls away; the sticky bar is doing the real work after a while</span>
+      </div>
+      <a class="open" href="option-5-inflow-header.html">Open full size</a>
+    </div>
+
+    <div class="opt">
+      <div class="oh"><div class="n">Mobile 6</div><h2>Header nav + sheet</h2>
+        <p>The header stops advertising the org name and becomes the control. Tap it to raise the same draggable sheet.</p></div>
+      <div class="phone"><iframe src="option-6-header-sheet.html" title="Header nav + sheet"></iframe></div>
+      <div class="tr">
+        <span class="k">+</span><span>Reclaims a whole bar that never changed, and names where you are</span>
+        <span class="k">+</span><span>One thumb: read status and open the list from the same spot</span>
+        <span class="k bad">−</span><span>The header is top of screen; the sheet it opens is bottom</span>
+      </div>
+      <a class="open" href="option-6-header-sheet.html">Open full size</a>
+    </div>
+
+    <div class="opt">
+      <div class="oh"><div class="n">Mobile 7</div><h2>Header nav + full screen</h2>
+        <p>Same header control, but it drops a full-screen index down over everything, with search.</p></div>
+      <div class="phone"><iframe src="option-7-header-fullscreen.html" title="Header nav + full screen"></iframe></div>
+      <div class="tr">
+        <span class="k">+</span><span>Trigger and panel share an edge, so the motion makes sense</span>
+        <span class="k">+</span><span>Search and big rows; scales to a long schema</span>
+        <span class="k bad">−</span><span>Full screen for a six-item list can feel like too much door</span>
+      </div>
+      <a class="open" href="option-7-header-fullscreen.html">Open full size</a>
+    </div>
+
+    <div class="opt">
+      <div class="oh"><div class="n">Mobile 8</div><h2>Chat / Form toggle</h2>
+        <p>The radical one. A toggle top-right switches between being walked through it and a full-screen form with every field at once.</p></div>
+      <div class="phone"><iframe src="option-8-chat-form-toggle.html" title="Chat / Form toggle"></iframe></div>
+      <div class="tr">
+        <span class="k">+</span><span>Answers the responder who just wants to get it over with</span>
+        <span class="k">+</span><span>Settled fields read as receipts; only the open ones take input</span>
+        <span class="k bad">−</span><span>Form mode drops the agent, so inference and warmth go with it</span>
+      </div>
+      <a class="open" href="option-8-chat-form-toggle.html">Open full size</a>
+    </div>
+
+  </div>
+
+  <p class="note">The frames above are live, so you can tap through them here, but gestures land better full size on an actual phone. Everything works: tap a field to move "you are here", tap Share for the scoped-link message, and collapse or expand each panel. Option 1 responds to a real drag on the handle, not just a tap.</p>
+</div>
+</body>
+</html>

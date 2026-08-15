@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Echo mobile &middot; 4: Thumb dock</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+--bg:#fbfbfa;--panel:#fff;--ink:#1a1a1a;--ink2:#6b6b6b;--ink3:#a0a09c;
+--line:#e6e6e3;--line2:#d2d2ce;
+--agent:#43536f;--agentbg:#eef1f7;
+--sarah:#7a5f42;--sarahbg:#f6efe6;
+--out:#61457a;--outbg:#f4eef8;
+--ok:#33624a;--okbg:#eef5f1;
+--r:12px;
+}
+html,body{height:100%}
+body{font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;
+  display:flex;flex-direction:column;overflow:hidden}
+.proto-note{background:#1a1a1a;color:#fff;padding:7px 13px;font-size:10.5px;flex:none;line-height:1.35}
+.proto-note b{font-size:11px}
+.proto-note span{color:#9a9a9a}
+
+.topbar{background:var(--panel);border-bottom:1px solid var(--line);padding:10px 15px;
+  display:flex;align-items:center;gap:10px;flex:none;z-index:20}
+.mark{font-weight:600;letter-spacing:-.01em;font-size:15px}
+.crumb{color:var(--ink3);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.av{width:26px;height:26px;border-radius:50%;background:#d8d8d4;display:grid;place-items:center;
+  font-size:10.5px;font-weight:600;color:#555;flex:none}
+.av.ag{background:var(--agentbg);color:var(--agent)}
+.av.sk{background:var(--sarahbg);color:var(--sarah)}
+.who{margin-left:auto;flex:none}
+
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
+.lane{padding:16px 15px 30px;max-width:640px;margin:0 auto}
+.msg{display:flex;gap:9px;margin-bottom:13px;align-items:flex-start}
+.nm{font-size:11px;color:var(--ink3);margin-bottom:3px}
+.tx{background:#f2f2f0;border-radius:14px;padding:9px 13px;display:inline-block;color:var(--ink2);font-size:14px}
+.card{border:1px solid var(--agent);box-shadow:0 0 0 3px var(--agentbg);background:var(--panel);
+  border-radius:var(--r);margin:4px 0 16px;overflow:hidden}
+.card-h{padding:10px 13px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+.card-h .lab{font-weight:600;font-size:12px}
+.turn{margin-left:auto;font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--agent);background:var(--agentbg);padding:3px 8px;border-radius:10px}
+.card-b{padding:13px}
+.qhead{font-size:18px;font-weight:600;letter-spacing:-.015em;margin-bottom:2px;line-height:1.25}
+.qsub{font-size:12.5px;color:var(--ink3);margin-bottom:12px}
+input[type=text]{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line2);
+  border-radius:9px;background:#fff}
+input:focus{outline:2px solid var(--agent);outline-offset:-1px}
+.hatches{display:flex;align-items:center;flex-wrap:wrap;margin-top:11px;padding-top:9px;border-top:1px solid var(--line)}
+.hatch{border:none;background:none;font:inherit;font-size:12.5px;color:var(--ink3);padding:5px 9px;border-radius:6px}
+.hatch:first-child{padding-left:0}
+.hatch:active{color:var(--ink);background:#f5f5f3}
+.hatch:not(:last-child)::after{content:'\00b7';margin-left:9px;color:var(--line2)}
+
+.composer{border-top:1px solid var(--line);background:var(--panel);padding:9px 13px;flex:none;z-index:22}
+.cin{display:flex;gap:7px;background:var(--bg);border:1px solid var(--line2);border-radius:22px;
+  padding:5px 5px 5px 14px;align-items:center;max-width:640px;margin:0 auto}
+.cin input{border:none;flex:1;padding:6px 0;background:transparent;font:inherit;font-size:16px}
+.cin input:focus{outline:none}
+.send{border:none;background:var(--ink);color:#fff;border-radius:50%;width:32px;height:32px;
+  font-size:15px;flex:none;display:grid;place-items:center}
+
+/* ---- shared state icon: a real checkmark, not just a colour ---- */
+.ic{width:21px;height:21px;border-radius:50%;flex:none;display:grid;place-items:center;
+  font-size:11px;font-weight:700;line-height:1;border:1.5px solid var(--line2);color:#fff}
+.ic.done{background:var(--ok);border-color:var(--ok)}
+.ic.out{background:var(--out);border-color:var(--out);font-size:12px}
+.ic.cur{background:var(--panel);border-color:var(--agent);border-width:2.5px;
+  box-shadow:0 0 0 3px var(--agentbg);color:var(--agent)}
+.ic.todo{background:transparent;color:transparent}
+
+.row{display:flex;align-items:center;gap:12px;padding:11px 4px;border-radius:10px;min-height:48px}
+.row:active{background:var(--bg)}
+.row.cur{background:var(--agentbg)}
+.rl{flex:1;min-width:0}
+.rt{font-size:14.5px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row.done .rt{color:var(--ink2)}
+.rv{font-size:11.5px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shareb{border:1px solid var(--line2);background:var(--panel);color:var(--ink2);border-radius:8px;
+  font:inherit;font-size:11.5px;padding:7px 11px;flex:none;min-height:34px}
+.shareb:active{background:var(--bg)}
+
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(8px);background:#1a1a1a;
+  color:#fff;font-size:12.5px;padding:10px 15px;border-radius:10px;opacity:0;pointer-events:none;
+  transition:.2s;z-index:200;box-shadow:0 8px 26px rgba(0,0,0,.24);max-width:90vw;text-align:center;line-height:1.35}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);
+  z-index:58;padding:9px 0 calc(8px + env(safe-area-inset-bottom));transition:.3s cubic-bezier(.32,.72,0,1)}
+.dhead{display:flex;align-items:center;gap:9px;padding:0 15px 8px}
+.dt{font-size:13px;font-weight:600}
+.ds{font-size:11.5px;color:var(--ink3)}
+.chev{margin-left:auto;border:1px solid var(--line2);background:var(--panel);border-radius:8px;
+  width:30px;height:30px;font-size:10px;color:var(--ink2);display:grid;place-items:center;
+  flex:none;transition:transform .3s}
+.dock.min .chev{transform:rotate(180deg)}
+.strip{display:flex;gap:9px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 15px 4px;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.dock.min .strip{display:none}
+.dock.min .dhead{padding-bottom:0}
+.fcard{scroll-snap-align:center;flex:none;width:172px;border:1px solid var(--line2);border-radius:13px;
+  padding:11px 12px;background:var(--bg);min-height:88px;display:flex;flex-direction:column;gap:7px}
+.fcard.cur{border-color:var(--agent);background:var(--panel);box-shadow:0 0 0 2.5px var(--agentbg)}
+.fcard.done{opacity:.72}
+.fct{font-size:13px;font-weight:500;line-height:1.3}
+.fcv{font-size:11px;color:var(--ink3);margin-top:auto}
+.fcrow{display:flex;align-items:center;gap:8px}
+.fcshare{margin-left:auto;border:none;background:none;color:var(--ink3);font:inherit;font-size:11px;padding:2px 4px}
+.composer{padding-bottom:calc(9px + 158px);transition:padding-bottom .3s cubic-bezier(.32,.72,0,1)}
+.dock.min ~ .composer{padding-bottom:calc(9px + 52px)}
+</style>
+</head>
+<body>
+<div class="proto-note"><b>Mobile 4 &middot; Thumb dock</b> <span>A swipeable dock of field cards in the thumb zone. Current card centred; swipe sideways to browse, tap to jump.</span></div>
+<div class="topbar">
+  <span class="mark">echo</span>
+  <span class="crumb">Northwind &times; Meridian</span>
+  <span class="who"><span class="av sk">SK</span></span>
+</div>
+<div class="dock" id="dock">
+  <div class="dhead"><span class="dt" id="dt"></span><span class="ds" id="ds"></span>
+    <button class="chev" id="chev">&#9660;</button></div>
+  <div class="strip" id="rows"></div>
+</div>
+<div class="scroll">
+    <div class="lane">
+      <div class="msg"><span class="av ag">A</span><div><div class="nm">Sarah&rsquo;s agent</div>
+        <div class="tx">Three are settled and SSO is out with Priya.</div></div></div>
+      <div class="msg"><span class="av ag">A</span><div><div class="nm">Sarah&rsquo;s agent</div>
+        <div class="tx">This one has a secret in it, so it goes straight into Meridian&rsquo;s vault.</div></div></div>
+      <div class="card">
+        <div class="card-h"><span class="lab">Webhook + signing secret</span><span class="turn">Your turn</span></div>
+        <div class="card-b">
+          <div class="qhead">Where should we send events?</div>
+          <div class="qsub">Encrypted on entry &mdash; Sarah never sees the secret</div>
+          <input type="text" placeholder="https://northwind.co/hooks/&hellip;">
+          <div class="hatches">
+            <button class="hatch">Talk it through</button>
+            <button class="hatch">Skip</button>
+            <button class="hatch">Forward</button>
+          </div>
+        </div>
+      </div>
+    </div>
+</div>
+<div class="composer"><div class="cin">
+  <input type="text" placeholder="Ask anything"><button class="send">&#8593;</button>
+</div></div>
+<script>
+const F=[
+ {id:'billing',lab:'Billing contact',        v:'ap@northwind.co', st:'done'},
+ {id:'tech',   lab:'Technical contact',      v:'autofilled',      st:'done'},
+ {id:'region', lab:'Data residency region',  v:'eu-central-1',    st:'done'},
+ {id:'sso',    lab:'SSO / IdP metadata URL', v:'with Priya',      st:'out'},
+ {id:'hook',   lab:'Webhook + signing secret',v:'you are here',   st:'cur'},
+ {id:'legacy', lab:'Legacy account ID',      v:'not yet',         st:'todo'},
+];
+const LEFT=()=>F.filter(f=>f.st==='cur'||f.st==='todo').length;
+const DONE=()=>F.filter(f=>f.st==='done').length;
+const CUR =()=>F.find(f=>f.st==='cur')||F[0];
+const GLYPH={done:'\u2713',out:'\u2192',cur:'',todo:''};
+function icon(st){return `<span class="ic ${st}">${GLYPH[st]}</span>`}
+const toast=document.createElement('div');toast.className='toast';document.body.appendChild(toast);
+let tt;
+function say(m){toast.textContent=m;toast.classList.add('on');clearTimeout(tt);
+  tt=setTimeout(()=>toast.classList.remove('on'),2300)}
+window.share=(e,id)=>{e.stopPropagation();const f=F.find(x=>x.id===id);
+  say('Link copied \u2014 they see only \u201c'+f.lab+'\u201d')};
+window.jump=id=>{
+  const f=F.find(x=>x.id===id);
+  if(f.st==='done'){say('\u201c'+f.lab+'\u201d is settled \u00b7 '+f.v);return}
+  F.forEach(x=>{if(x.st==='cur')x.st='todo'});
+  f.st='cur';f.v='you are here';paint();say('Now on \u201c'+f.lab+'\u201d');
+};
+function rowsHTML(){
+  return F.map(f=>`<div class="row ${f.st}" onclick="jump('${f.id}')">
+    ${icon(f.st)}
+    <span class="rl"><div class="rt">${f.lab}</div><div class="rv">${f.v}</div></span>
+    <button class="shareb" onclick="share(event,'${f.id}')">Share</button>
+  </div>`).join('');
+}
+
+const dock=document.getElementById('dock');
+function paint(){
+  document.getElementById('dt').textContent=LEFT()+' left to fill';
+  document.getElementById('ds').textContent=DONE()+' settled';
+  document.getElementById('rows').innerHTML=F.map(f=>`
+    <div class="fcard ${f.st}" onclick="jump('${f.id}')">
+      <div class="fcrow">${icon(f.st)}<button class="fcshare" onclick="share(event,'${f.id}')">Share</button></div>
+      <div class="fct">${f.lab}</div><div class="fcv">${f.v}</div>
+    </div>`).join('');
+  const i=F.indexOf(CUR());
+  const el=document.getElementById('rows').children[i];
+  if(el)el.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});
+}
+document.getElementById('chev').onclick=()=>dock.classList.toggle('min');
+paint();
+</script>
+</body>
+</html>

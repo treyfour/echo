@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Echo — Option 3: List-Primary</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#fbfbfa;--panel:#fff;--ink:#1a1a1a;--ink2:#6b6b6b;--ink3:#a0a09c;--line:#e6e6e3;--line2:#d2d2ce;
+--agent:#43536f;--agentbg:#eef1f7;--draft:#7d6222;--draftbg:#faf4e6;--out:#61457a;--outbg:#f4eef8;--ok:#33624a;--okbg:#eef5f1;--r:8px}
+body{font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+.proto-note{background:#1a1a1a;color:#fff;padding:10px 18px;font-size:12px;display:flex;gap:14px;flex-wrap:wrap}
+.proto-note b{font-size:13px}.proto-note span{color:#9a9a9a}
+.wrap{max-width:720px;margin:0 auto;padding:30px 24px 90px}
+.hd{margin-bottom:24px}
+.hd h1{font-size:21px;font-weight:600;letter-spacing:-.015em;margin-bottom:7px}
+.hd p{color:var(--ink2)}
+.partner{display:flex;align-items:center;gap:10px;margin-top:16px;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);font-size:13px;color:var(--ink2)}
+.partner .btn{margin-left:auto}
+.av{width:27px;height:27px;border-radius:50%;background:#d8d8d4;display:grid;place-items:center;font-size:11px;font-weight:600;color:#555;flex:none}
+.av.a{background:var(--agentbg);color:var(--agent)}.av.s{background:#e8ded2;color:#7a5f42}
+.barwrap{display:flex;align-items:center;gap:12px;margin:26px 0 12px}
+.prog{flex:1;height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ink);transition:width .4s}
+.barwrap .n{font-size:12.5px;color:var(--ink2);white-space:nowrap}
+
+.rows{background:var(--panel);border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.row{border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:none}
+.row-h{display:flex;align-items:center;gap:12px;padding:15px 16px;cursor:pointer}
+.row-h:hover{background:#f8f8f6}
+.row.open .row-h{background:#f5f6f8}
+.dot{width:17px;height:17px;border-radius:50%;border:1.5px solid var(--line2);flex:none;display:grid;place-items:center;font-size:10px;color:#fff}
+.dot.done{background:var(--ok);border-color:var(--ok)}.dot.draft{background:var(--draft);border-color:var(--draft)}
+.dot.out{background:var(--out);border-color:var(--out)}.dot.skip{border-style:dashed}
+.row-h .lab{font-weight:500;font-size:14px}
+.row-h .vl{font-size:12.5px;color:var(--ink3);margin-top:2px}
+.row-h .mid{flex:1;min-width:0}
+.tag{font-size:11px;padding:2px 8px;border-radius:11px;font-weight:600;flex:none}
+.tag.autofill{background:#f0f0ee;color:var(--ink3)}.tag.draft{background:var(--draftbg);color:var(--draft)}
+.tag.out{background:var(--outbg);color:var(--out)}.tag.ok,.tag.secure{background:var(--okbg);color:var(--ok)}
+.row-b{display:none;padding:2px 16px 18px 45px;border-top:1px dashed var(--line)}
+.row.open .row-b{display:block;animation:f .3s ease}
+@keyframes f{from{opacity:0}}
+
+input[type=text],input[type=password]{width:100%;font:inherit;padding:9px 11px;border:1px solid var(--line2);border-radius:6px;background:#fff;margin-top:12px}
+.mini{margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}
+.mini .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);margin-bottom:10px}
+.m{display:flex;gap:9px;margin-bottom:12px;align-items:flex-start;animation:f .35s ease}
+.m .bub{flex:1;font-size:13.5px}
+.m .nm{font-size:11.5px;color:var(--ink3);margin-bottom:2px}
+.m.me{flex-direction:row-reverse}.m.me .bub{text-align:right}
+.m.me .tx{display:inline-block;background:#ececea;padding:7px 11px;border-radius:11px;text-align:left}
+.miniin{display:flex;gap:7px;margin-top:4px}
+.miniin input{margin:0;flex:1;font-size:13px;padding:7px 10px}
+
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+.chip{border:1px solid var(--line2);background:#fff;border-radius:15px;padding:6px 13px;font:inherit;font-size:13px;cursor:pointer}
+.chip:hover{border-color:var(--agent);background:var(--agentbg)}
+.hatches{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}
+.hatch{border:1px solid var(--line2);background:#fff;border-radius:6px;padding:7px 11px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink2)}
+.hatch:hover{border-color:var(--ink2);color:var(--ink)}.hatch b{font-weight:600;color:var(--ink)}
+.btn{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:6px;padding:8px 14px;font:inherit;font-size:13px;font-weight:500;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--ink)}.btn.sm{padding:6px 11px;font-size:12.5px}
+.footer{margin-top:22px}
+.done-panel{border:1px solid var(--ok);background:var(--okbg);border-radius:var(--r);padding:17px}
+pre{background:#1c1c1c;color:#dfe7d8;padding:13px;border-radius:6px;font:12px/1.5 ui-monospace,Menlo,monospace;overflow:auto;margin-top:12px}
+.sarahmsg{display:flex;gap:10px;padding:13px 15px;background:var(--panel);border:1px solid var(--ok);border-radius:var(--r);margin-top:14px;animation:f .4s ease}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="proto-note"><b>Option 3 · List-Primary</b><span>The checklist IS the surface. Each field opens in place with its own scoped conversation — chat is per-field, not global. Delegation is natural because every field is already a unit.</span></div>
+
+<div class="wrap">
+  <div class="hd">
+    <h1>Let's get Northwind provisioned</h1>
+    <p>Six pieces of config. Open any one to work on it — each has its own thread if you get stuck.</p>
+    <div class="partner"><span class="av s">SK</span>
+      <div><b>Sarah Kim</b> set this up and isn't here right now. Her agent is in each of these with you.</div>
+      <button class="btn ghost sm" onclick="summon()">Ask Sarah</button></div>
+  </div>
+
+  <div class="barwrap"><div class="prog"><i id="bar" style="width:33%"></i></div><span class="n" id="progtx">2 of 6 settled</span></div>
+  <div class="rows" id="rows"></div>
+  <div id="sarahzone"></div>
+  <div class="footer" id="footer"></div>
+</div>
+
+<script>
+const F=[
+ {id:'billing',lab:'Billing contact',st:'done',val:'ap@northwind.co',prov:'autofill',
+  thread:[['agent','This was already on file — I filled it in. Correct me if it should be someone else.']]},
+ {id:'tech',lab:'Technical contact',st:'done',val:'m.chen@northwind.co',prov:'human',thread:[]},
+ {id:'region',lab:'Data residency region',st:'todo',
+  thread:[['agent','Nobody thinks in those terms, so let me ask it differently — <b>where are most of your users?</b>'+
+   '<div class="chips"><button class="chip" onclick="pickRegion(\'Mostly Europe\')">Mostly Europe</button><button class="chip" onclick="pickRegion(\'Mostly US\')">Mostly US</button><button class="chip" onclick="pickRegion(\'Split\')">Split</button></div>']]},
+ {id:'sso',lab:'SSO / IdP metadata URL',st:'todo',
+  thread:[['agent','This lives in your identity provider\'s admin console. It\'s the one people get stuck on — no shame in handing it off.']]},
+ {id:'hook',lab:'Webhook + signing secret',st:'todo',secret:true,
+  thread:[['agent','The secret goes straight to Meridian\'s vault. Sarah never sees it and it can\'t be read back out of this page.']]},
+ {id:'legacy',lab:'Legacy account ID',st:'todo',prune:true,
+  thread:[['agent','Before you go looking — <b>nobody has ever answered this.</b> Eleven sessions, zero answers. I think it\'s a dead field.'+
+   '<div class="chips"><button class="chip" onclick="prune()">Drop it</button><button class="chip" onclick="keep()">I actually have it</button></div>']]}];
+let open='region';
+
+function sub(f){
+  if(f.st==='done')return f.prov==='autofill'?'autofilled · '+f.val:f.val;
+  if(f.st==='draft')return "drafted by Priya's agent — needs your okay";
+  if(f.st==='out')return 'out with Priya · sent 2 min ago';
+  if(f.st==='skip')return 'skipped for now';
+  return 'not yet';
+}
+function tagFor(f){
+  if(f.st==='done'&&f.prov==='autofill')return '<span class="tag autofill">autofilled</span>';
+  if(f.st==='draft')return '<span class="tag draft">agent-drafted</span>';
+  if(f.st==='out')return '<span class="tag out">out with Priya</span>';
+  if(f.secret)return '<span class="tag secure">encrypted</span>';
+  return '';
+}
+function body(f){
+  if(f.st==='out')return `<div style="color:var(--ink2);font-size:13.5px;padding-top:12px">Priya has a link to just this field — the URL, why it's needed, and nothing else from this session. You can carry on.</div>`;
+  if(f.st==='draft')return `<input type="text" value="https://northwind.okta.com/app/exk1f9/sso/saml/metadata">
+    <div style="margin-top:11px;display:flex;gap:7px"><button class="btn sm" onclick="confirmSSO()">Looks right — confirm</button><button class="btn ghost sm">Ask Priya</button></div>`;
+  if(f.id==='hook')return `<input type="text" placeholder="https://northwind.co/hooks/meridian"><input type="password" value="whsec_9f2a41bb77c0">
+    <div style="margin-top:11px"><button class="btn sm" onclick="saveHook()">Save</button></div>`;
+  if(f.st==='done')return `<input type="text" value="${f.val}">`;
+  if(f.id==='region')return '';
+  return `<input type="text" placeholder="https://…">
+    <div class="hatches"><button class="hatch" onclick="talk()">💬 <b>Talk it through</b></button>
+    <button class="hatch" onclick="skipF()">↷ <b>Skip for now</b></button>
+    <button class="hatch" onclick="fwd()">👤 <b>Forward to someone</b></button></div>`;
+}
+function render(){
+  const R=document.getElementById('rows');R.innerHTML='';
+  F.forEach(f=>{
+    const done=f.st==='done',dr=f.st==='draft',ou=f.st==='out',sk=f.st==='skip';
+    const el=document.createElement('div');
+    el.className='row'+(open===f.id?' open':'');
+    el.innerHTML=`<div class="row-h" onclick="toggle('${f.id}')">
+        <span class="dot ${done?'done':dr?'draft':ou?'out':sk?'skip':''}">${done?'✓':dr?'~':ou?'→':''}</span>
+        <span class="mid"><span class="lab">${f.lab}</span><div class="vl">${sub(f)}</div></span>${tagFor(f)}</div>
+      <div class="row-b">${body(f)}
+        <div class="mini"><div class="lbl">This field · with Sarah's agent</div><div id="t-${f.id}"></div>
+        <div class="miniin"><input type="text" placeholder="Ask about this one thing…"><button class="btn ghost sm">Send</button></div></div></div>`;
+    R.appendChild(el);
+    const t=el.querySelector('#t-'+f.id);
+    f.thread.forEach(([w,h])=>t.insertAdjacentHTML('beforeend',
+      `<div class="m ${w}">${w==='me'?'':`<span class="av a">A</span>`}<div class="bub">${w==='me'?'':'<div class="nm">Sarah\'s agent</div>'}<div class="tx">${h}</div></div></div>`));
+  });
+  const n=F.filter(f=>f.st==='done').length,s=F.filter(f=>f.st==='skip').length;
+  document.getElementById('bar').style.width=((n+s)/6*100)+'%';
+  document.getElementById('progtx').textContent=`${n} of 6 settled${s?' · 1 skipped':''}`;
+  checkDone();
+}
+window.toggle=id=>{open=open===id?null:id;render()};
+function push(id,w,h){F.find(f=>f.id===id).thread.push([w,h]);render()}
+function set(id,st,val,prov){const f=F.find(x=>x.id===id);if(!f)return;f.st=st;if(val!==undefined)f.val=val;if(prov)f.prov=prov;render()}
+
+window.pickRegion=v=>{push('region','me',v);
+ setTimeout(()=>{push('region','agent','Then <b>eu-central-1</b> — keeps you inside GDPR without a second contract.');
+  set('region','done','eu-central-1 · Frankfurt','human');open='sso';render()},500)};
+window.talk=()=>{push('sso','me',"I don't know where to find this.");
+ setTimeout(()=>push('sso','agent',`If you're on Okta: <i>Applications → your app → Sign On → Identity Provider metadata</i>. If that's not your world, forwarding it is genuinely faster.`),450)};
+window.skipF=()=>{set('sso','skip');open='hook';render()};
+window.fwd=()=>push('sso','agent',`Who owns identity at Northwind?
+ <div class="chips"><button class="chip" onclick="sendTo('Priya Raman')">Priya Raman · Platform</button><button class="chip" onclick="sendTo('Dev Okafor')">Dev Okafor · Security</button></div>`);
+window.sendTo=w=>{push('sso','agent',`Sent <b>${w}</b> a link to this one field. Nothing else from this session goes with it.`);
+ set('sso','out');open='hook';render();setTimeout(priyaBack,7000)};
+function priyaBack(){push('sso','agent',`Priya handed it to her agent, which pulled it from your Okta tenant. It needs your okay before it counts.`);set('sso','draft')}
+window.confirmSSO=()=>{set('sso','done','https://northwind.okta.com/…','human');open='hook';render()};
+window.saveHook=()=>{set('hook','done','••••••••••••','human');open='legacy';render()};
+window.prune=()=>{const i=F.findIndex(x=>x.id==='legacy');if(i>-1)F.splice(i,1);open=null;render()};
+window.keep=()=>{set('legacy','done','NW-88213','human');open=null;render()};
+window.summon=()=>{document.getElementById('sarahzone').innerHTML=
+ `<div class="sarahmsg"><span class="av s">SK</span><div><div class="nm" style="font-size:11.5px;color:var(--ink3)">Sarah Kim · <span style="color:var(--ok)">just now</span></div>
+ Asked and answered — you can do SSO after go-live. Get me the webhook and I'll provision you today.</div></div>`};
+
+function checkDone(){
+  const f=document.getElementById('footer');
+  if(F.filter(x=>x.st!=='done'&&x.st!=='skip').length){f.innerHTML='';return}
+  f.innerHTML=`<div class="done-panel"><b>I think we're done here.</b>
+   <div style="font-size:13px;color:var(--ink2);margin-top:5px">Nothing outstanding. Once you confirm, this goes to Meridian's provisioning endpoint.</div>
+   <div style="margin-top:13px"><button class="btn" onclick="finish()">Confirm and send</button></div>
+   <div id="payload"></div></div>`;
+}
+window.finish=()=>{document.getElementById('payload').innerHTML=`<pre>POST /provisioning/intake · 200 OK
+{
+  "account": "northwind",
+  "data_residency": "eu-central-1",
+  "sso_metadata_url": "https://northwind.okta.com/…",
+  "webhook": { "secret": "vault:whsec_***" },
+  "provenance": { "sso_metadata_url": "agent:priya · confirmed by human" }
+}</pre>`};
+render();
+</script>
+</body>
+</html>

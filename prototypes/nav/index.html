@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Echo — rethinking the scope panel</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#fbfbfa;--panel:#fff;--ink:#1a1a1a;--ink2:#6b6b6b;--ink3:#a0a09c;
+--line:#e6e6e3;--line2:#d2d2ce;--agent:#43536f;--agentbg:#eef1f7;
+--sarah:#7a5f42;--sarahbg:#f6efe6;--out:#61457a;--ok:#33624a;
+}
+body{font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;padding:38px 26px 70px}
+.wrap{max-width:1200px;margin:0 auto}
+h1{font-size:25px;letter-spacing:-.02em;margin-bottom:5px}
+.sub{color:var(--ink2);max-width:680px}
+.brief{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:14px 16px;font-size:13px;margin:22px 0 30px;max-width:860px}
+.brief b{color:var(--ink)}
+.brief ul{margin:8px 0 0 18px;color:var(--ink2)}
+.brief li{margin:3px 0}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px}
+.opt{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;
+  display:flex;flex-direction:column;transition:border-color .16s,box-shadow .16s}
+.opt:hover{border-color:var(--line2);box-shadow:0 4px 18px rgba(26,26,26,.06)}
+.opt-h{padding:15px 17px 13px}
+.opt-h .n{font-size:11px;font-weight:700;letter-spacing:.07em;color:var(--ink3);text-transform:uppercase}
+.opt-h h2{font-size:16.5px;letter-spacing:-.015em;margin:3px 0 5px}
+.opt-h p{font-size:12.5px;color:var(--ink2)}
+
+/* a tiny live sketch of each direction's collapsed state */
+.sketch{height:96px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  background:var(--bg);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.sw-done{background:var(--ok)}.sw-out{background:var(--out)}
+.sw-cur{background:var(--agent)}.sw-todo{background:var(--line2)}
+
+.k-ticks{display:flex;flex-direction:column;gap:7px;align-items:flex-start;padding-left:22px;width:100%}
+.k-ticks i{height:3px;border-radius:2px;display:block}
+.k-pill{display:flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--line2);
+  border-radius:999px;padding:6px 13px 6px 10px;font-size:11.5px;box-shadow:0 3px 12px rgba(26,26,26,.09)}
+.k-pill i{width:6px;height:6px;border-radius:50%;display:inline-block}
+.k-segs{display:flex;gap:4px;width:76%}
+.k-segs i{flex:1;height:5px;border-radius:3px}
+.k-edge{position:absolute;left:0;top:0;bottom:0;width:38px;background:var(--panel);
+  border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:7px}
+.k-edge i{width:9px;height:9px;border-radius:50%}
+.k-bread{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line2);
+  border-radius:8px;padding:5px 9px;font-size:11.5px}
+.k-bread i{width:6px;height:6px;border-radius:50%}
+.k-bread kbd{font:inherit;font-size:9.5px;background:var(--bg);border:1px solid var(--line2);
+  border-radius:3px;padding:0 4px;color:var(--ink3)}
+
+.meta{display:flex;gap:7px;flex-wrap:wrap;padding:11px 17px;border-bottom:1px solid var(--line)}
+.tag{font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:11px;background:var(--agentbg);color:var(--agent)}
+.tag.t{background:var(--sarahbg);color:var(--sarah)}
+.body{padding:14px 17px;flex:1}
+.tr{font-size:12px;display:grid;grid-template-columns:auto 1fr;gap:4px 9px}
+.tr .k{color:var(--ok);font-weight:600}
+.tr .k.bad{color:#b42318}
+.foot{padding:12px 17px;border-top:1px solid var(--line)}
+.open{display:inline-block;border:1px solid var(--ink);background:var(--ink);color:#fff;
+  border-radius:7px;padding:7px 15px;font-size:12.5px;font-weight:500;text-decoration:none}
+.open:hover{opacity:.86}
+.note{margin-top:32px;font-size:12.5px;color:var(--ink3);max-width:800px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Rethinking the scope panel</h1>
+  <p class="sub">The fixed 250px rail works, but it spends a quarter of the screen on something you glance at, and it has nowhere to go on a phone. Five directions that keep the function and drop the furniture.</p>
+
+  <div class="brief">
+    <b>Every direction has to do four things.</b>
+    <ul>
+      <li><b>Where am I.</b> The current field is unmistakable without reading</li>
+      <li><b>What's left.</b> A count you can see from across the room</li>
+      <li><b>Navigate.</b> Jump to any field, in any order</li>
+      <li><b>Share.</b> Hand one field to someone else in a click, without exposing the rest</li>
+    </ul>
+    All five use the same state colours: <b style="color:var(--ok)">settled</b>,
+    <b style="color:var(--out)">out with someone</b>,
+    <b style="color:var(--agent)">you are here</b>, <b style="color:var(--ink3)">not yet</b>.
+  </div>
+
+  <div class="grid">
+
+    <div class="opt">
+      <div class="opt-h"><div class="n">Direction 1</div><h2>Tick index</h2>
+        <p>Notion's document outline. Collapsed to state-coloured lines; hover the strip and it expands into a floating card.</p></div>
+      <div class="sketch"><div class="k-ticks">
+        <i class="sw-done" style="width:15px"></i><i class="sw-done" style="width:15px"></i>
+        <i class="sw-done" style="width:15px"></i><i class="sw-out" style="width:19px"></i>
+        <i class="sw-cur" style="width:27px;height:4px"></i><i class="sw-todo" style="width:11px"></i>
+      </div></div>
+      <div class="meta"><span class="tag">left edge</span><span class="tag t">hover to expand</span></div>
+      <div class="body"><div class="tr">
+        <span class="k">+</span><span>Closest to your reference; line length encodes state at a glance</span>
+        <span class="k">+</span><span>Costs 56px instead of 250px</span>
+        <span class="k bad">−</span><span>Hover-only means no touch equivalent; needs a tap mode on mobile</span>
+      </div></div>
+      <div class="foot"><a class="open" href="option-1-tick-index.html">Open</a></div>
+    </div>
+
+    <div class="opt">
+      <div class="opt-h"><div class="n">Direction 2</div><h2>Floating status pill</h2>
+        <p>A capsule floating above the composer. Beads show all six states; click to expand the index upward.</p></div>
+      <div class="sketch"><div class="k-pill">
+        <span><i class="sw-done"></i> <i class="sw-done"></i> <i class="sw-done"></i> <i class="sw-out"></i> <i class="sw-cur"></i> <i class="sw-todo"></i></span>
+        <b>2 left</b><span style="color:var(--ink3)">Webhook</span>
+      </div></div>
+      <div class="meta"><span class="tag">floating, bottom</span><span class="tag t">click to expand</span></div>
+      <div class="body"><div class="tr">
+        <span class="k">+</span><span>Sits where your hands already are, next to the composer</span>
+        <span class="k">+</span><span>The shape is native on mobile; nothing to rethink</span>
+        <span class="k bad">−</span><span>Expands upward over the field you are filling</span>
+      </div></div>
+      <div class="foot"><a class="open" href="option-2-status-pill.html">Open</a></div>
+    </div>
+
+    <div class="opt">
+      <div class="opt-h"><div class="n">Direction 3</div><h2>Chapter bar</h2>
+        <p>Segments across the top of the stage, like chapter markers. Current field named above, counts below.</p></div>
+      <div class="sketch"><div class="k-segs">
+        <i class="sw-done"></i><i class="sw-done"></i><i class="sw-done"></i>
+        <i class="sw-out"></i><i class="sw-cur" style="height:8px"></i><i class="sw-todo"></i>
+      </div></div>
+      <div class="meta"><span class="tag">top of stage</span><span class="tag t">always visible</span></div>
+      <div class="body"><div class="tr">
+        <span class="k">+</span><span>Never covers content, and never needs expanding</span>
+        <span class="k">+</span><span>Horizontal already, so responsive is free</span>
+        <span class="k bad">−</span><span>Segments carry no labels until hover; weakest at "what is left"</span>
+      </div></div>
+      <div class="foot"><a class="open" href="option-3-chapter-bar.html">Open</a></div>
+    </div>
+
+    <div class="opt">
+      <div class="opt-h"><div class="n">Direction 4</div><h2>Peek drawer</h2>
+        <p>A 44px strip of state dots with the count on top. Floats the full index over the content, and pins if you want it.</p></div>
+      <div class="sketch"><div class="k-edge">
+        <i class="sw-done"></i><i class="sw-done"></i><i class="sw-out"></i>
+        <i class="sw-cur" style="box-shadow:0 0 0 3px var(--agentbg)"></i><i class="sw-todo"></i>
+      </div></div>
+      <div class="meta"><span class="tag">left edge</span><span class="tag t">peek or pin</span></div>
+      <div class="body"><div class="tr">
+        <span class="k">+</span><span>The only one that lets you choose: glance or keep it open</span>
+        <span class="k">+</span><span>Dots collapse cleanly to a hamburger on narrow screens</span>
+        <span class="k bad">−</span><span>Still a left edge; the most conservative of the five</span>
+      </div></div>
+      <div class="foot"><a class="open" href="option-4-peek-drawer.html">Open</a></div>
+    </div>
+
+    <div class="opt">
+      <div class="opt-h"><div class="n">Direction 5</div><h2>Command index</h2>
+        <p>No panel at all. A breadcrumb says where you are; ⌘K summons a searchable index with share built in.</p></div>
+      <div class="sketch"><div class="k-bread">
+        <i class="sw-cur"></i><b>Webhook + signing secret</b>
+        <span style="color:var(--ink3)">2 left</span><kbd>⌘K</kbd>
+      </div></div>
+      <div class="meta"><span class="tag">summoned</span><span class="tag t">zero chrome</span></div>
+      <div class="body"><div class="tr">
+        <span class="k">+</span><span>Gives the entire screen back to the conversation</span>
+        <span class="k">+</span><span>Search scales past six fields, where every other option strains</span>
+        <span class="k bad">−</span><span>Hides scope from a first-time responder who will never press ⌘K</span>
+      </div></div>
+      <div class="foot"><a class="open" href="option-5-command-index.html">Open</a></div>
+    </div>
+
+  </div>
+
+  <p class="note">Try each one at a narrow window as well as full width; the responsive behaviour is most of the argument.
+  Sharing is wired in all five: hover a row and hit Share to see the scoped-link message. Jumping is live too, so clicking an unfilled field really does move "you are here".</p>
+</div>
+</body>
+</html>

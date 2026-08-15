@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Echo — Option 5: Live Board</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#fbfbfa;--panel:#fff;--ink:#1a1a1a;--ink2:#6b6b6b;--ink3:#a0a09c;--line:#e6e6e3;--line2:#d2d2ce;
+--agent:#43536f;--agentbg:#eef1f7;--draft:#7d6222;--draftbg:#faf4e6;--out:#61457a;--outbg:#f4eef8;--ok:#33624a;--okbg:#eef5f1;--r:10px}
+body{font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+.proto-note{background:#1a1a1a;color:#fff;padding:10px 18px;font-size:12px;display:flex;gap:14px;flex-wrap:wrap}
+.proto-note b{font-size:13px}.proto-note span{color:#9a9a9a}
+.top{background:var(--panel);border-bottom:1px solid var(--line);padding:14px 26px;display:flex;align-items:center;gap:15px}
+.mark{font-weight:600}.crumb{color:var(--ink3)}
+.live{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink2)}
+.pulse{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(51,98,74,.5);animation:p 2s infinite}
+@keyframes p{70%{box-shadow:0 0 0 7px rgba(51,98,74,0)}100%{box-shadow:0 0 0 0 rgba(51,98,74,0)}}
+.faces{display:flex}
+.av{width:27px;height:27px;border-radius:50%;background:#d8d8d4;display:grid;place-items:center;font-size:11px;font-weight:600;color:#555;flex:none;border:2px solid var(--panel)}
+.faces .av+.av{margin-left:-8px}
+.av.a{background:var(--agentbg);color:var(--agent)}.av.s{background:#e8ded2;color:#7a5f42}.av.p{background:var(--outbg);color:var(--out)}
+
+.main{display:flex;min-height:calc(100vh - 108px)}
+.board{flex:1;min-width:0;padding:26px 26px 40px}
+.bh{margin-bottom:20px}
+.bh h1{font-size:20px;font-weight:600;letter-spacing:-.015em;margin-bottom:6px}
+.bh p{color:var(--ink2);font-size:13.5px}
+.barwrap{display:flex;align-items:center;gap:12px;margin:18px 0 22px}
+.prog{flex:1;height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ink);transition:width .4s}
+.barwrap .n{font-size:12.5px;color:var(--ink2);white-space:nowrap}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:13px}
+.c{background:var(--panel);border:1px solid var(--line2);border-radius:var(--r);padding:15px;cursor:pointer;position:relative;transition:box-shadow .15s,border-color .15s}
+.c:hover{border-color:var(--ink3);box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.c.cur{border-color:var(--agent);box-shadow:0 0 0 3px var(--agentbg)}
+.c.done{background:#fcfdfc}
+.c .lab{font-weight:500;font-size:13.5px;margin-bottom:5px;padding-right:16px}
+.c .vl{font-size:12.5px;color:var(--ink3);word-break:break-all}
+.c .foot{margin-top:12px;display:flex;align-items:center;gap:7px}
+.tag{font-size:10.5px;padding:3px 8px;border-radius:11px;font-weight:600}
+.tag.autofill{background:#f0f0ee;color:var(--ink3)}.tag.draft{background:var(--draftbg);color:var(--draft)}
+.tag.out{background:var(--outbg);color:var(--out)}.tag.ok,.tag.secure{background:var(--okbg);color:var(--ok)}
+.tag.todo{background:#f2f2f0;color:var(--ink3)}.tag.skip{background:#f2f2f0;color:var(--ink3)}
+.c .dot{position:absolute;top:15px;right:15px;width:8px;height:8px;border-radius:50%;background:var(--line2)}
+.c .dot.done{background:var(--ok)}.c .dot.draft{background:var(--draft)}.c .dot.out{background:var(--out);animation:p2 1.6s infinite}
+@keyframes p2{50%{opacity:.35}}
+
+.detail{background:var(--panel);border:1px solid var(--line2);border-radius:var(--r);padding:18px;margin-top:18px}
+.detail h3{font-size:15px;margin-bottom:4px}
+.detail .why{font-size:13px;color:var(--ink2);margin-bottom:14px}
+input[type=text],input[type=password]{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line2);border-radius:7px;background:#fff}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+.chip{border:1px solid var(--line2);background:#fff;border-radius:15px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer}
+.chip:hover{border-color:var(--agent);background:var(--agentbg)}
+.hatches{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px;padding-top:13px;border-top:1px dashed var(--line2)}
+.hatch{border:1px solid var(--line2);background:#fff;border-radius:7px;padding:8px 12px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink2)}
+.hatch:hover{border-color:var(--ink2);color:var(--ink)}.hatch b{font-weight:600;color:var(--ink)}
+.btn{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:7px;padding:9px 15px;font:inherit;font-size:13px;font-weight:500;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--ink)}.btn.sm{padding:6px 11px;font-size:12.5px}
+
+.side{width:352px;flex:none;border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;position:sticky;top:0;height:calc(100vh - 108px)}
+.side-h{padding:15px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:9px}
+.side-h .t{font-size:13px;font-weight:600}
+.side-h .sc{font-size:11.5px;color:var(--ink3);margin-top:1px}
+.stream{flex:1;overflow:auto;padding:16px 18px}
+.m{display:flex;gap:9px;margin-bottom:16px;align-items:flex-start;animation:f .4s ease}
+@keyframes f{from{opacity:0;transform:translateY(5px)}}
+.m .bub{flex:1;font-size:13.5px;min-width:0}
+.m .nm{font-size:11.5px;color:var(--ink3);margin-bottom:2px}
+.m.me{flex-direction:row-reverse}.m.me .bub{text-align:right}
+.m.me .tx{display:inline-block;background:#ececea;padding:7px 11px;border-radius:11px;text-align:left}
+.sys{font-size:12px;color:var(--ink3);text-align:center;padding:7px 0;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);margin-bottom:16px}
+.side-f{padding:13px 16px;border-top:1px solid var(--line);display:flex;gap:7px}
+.side-f input{flex:1;font-size:13px;padding:8px 11px}
+.done-panel{border:1px solid var(--ok);background:var(--okbg);border-radius:var(--r);padding:17px;margin-top:18px}
+pre{background:#1c1c1c;color:#dfe7d8;padding:13px;border-radius:7px;font:12px/1.5 ui-monospace,Menlo,monospace;overflow:auto;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="proto-note"><b>Option 5 · Live Board</b><span>Fields are state cards you can see working in parallel — done, drafted, out with Priya, skipped. The thread is docked beside them and carries everyone's activity. Built for delegation and realtime.</span></div>
+
+<div class="top">
+  <span class="mark">echo</span><span class="crumb">Northwind × Meridian · onboarding</span>
+  <div class="live"><span class="pulse"></span> live
+    <div class="faces" style="margin-left:8px"><span class="av">You</span><span class="av a">A</span><span class="av p">PR</span></div></div>
+</div>
+
+<div class="main">
+  <div class="board">
+    <div class="bh"><h1>Let's get Northwind provisioned</h1>
+      <p>Six pieces of config. Work them in any order — hand off anything that isn't yours and watch it come back.</p></div>
+    <div class="barwrap"><div class="prog"><i id="bar" style="width:33%"></i></div><span class="n" id="progtx">2 of 6 settled</span></div>
+    <div class="grid" id="grid"></div>
+    <div id="detail"></div>
+    <div id="footer"></div>
+  </div>
+
+  <aside class="side">
+    <div class="side-h"><span class="av s">SK</span><div><div class="t">Sarah Kim</div><div class="sc">not here — her agent is with you</div></div>
+      <button class="btn ghost sm" style="margin-left:auto" onclick="summon()">Ask Sarah</button></div>
+    <div class="stream" id="stream"></div>
+    <div class="side-f"><input type="text" id="say" placeholder="Ask anything…"><button class="btn sm" onclick="userSay()">Send</button></div>
+  </aside>
+</div>
+
+<script>
+const F=[
+ {id:'billing',lab:'Billing contact',st:'done',val:'ap@northwind.co',prov:'autofill'},
+ {id:'tech',lab:'Technical contact',st:'done',val:'m.chen@northwind.co',prov:'human'},
+ {id:'region',lab:'Data residency region',st:'todo'},
+ {id:'sso',lab:'SSO / IdP metadata URL',st:'todo'},
+ {id:'hook',lab:'Webhook + signing secret',st:'todo',secret:true},
+ {id:'legacy',lab:'Legacy account ID',st:'todo',prune:true}];
+let cur='region';
+const stream=document.getElementById('stream');
+function m(who,name,html){const d=document.createElement('div');d.className='m '+who;
+ d.innerHTML=(who==='me'?'':`<span class="av ${who==='sarah'?'s':who==='priya'?'p':'a'}">${who==='sarah'?'SK':who==='priya'?'PR':'A'}</span>`)+
+  `<div class="bub">${who==='me'?'':`<div class="nm">${name}</div>`}<div class="tx">${html}</div></div>`;
+ stream.appendChild(d);stream.scrollTop=stream.scrollHeight}
+function sys(t){const d=document.createElement('div');d.className='sys';d.textContent=t;stream.appendChild(d);stream.scrollTop=stream.scrollHeight}
+function set(id,st,val,prov){const f=F.find(x=>x.id===id);if(!f)return;f.st=st;if(val!==undefined)f.val=val;if(prov)f.prov=prov;render()}
+
+function sub(f){if(f.st==='done')return f.val;if(f.st==='draft')return 'https://northwind.okta.com/…';
+ if(f.st==='out')return 'waiting on Priya';if(f.st==='skip')return 'parked';return '—'}
+function tagFor(f){if(f.st==='done')return f.prov==='autofill'?'<span class="tag autofill">autofilled</span>':'<span class="tag ok">settled</span>';
+ if(f.st==='draft')return '<span class="tag draft">agent-drafted · needs you</span>';
+ if(f.st==='out')return '<span class="tag out">out with Priya</span>';
+ if(f.st==='skip')return '<span class="tag skip">skipped</span>';
+ if(f.secret)return '<span class="tag secure">encrypted</span>';return '<span class="tag todo">not yet</span>'}
+function render(){
+ const G=document.getElementById('grid');G.innerHTML='';
+ F.forEach(f=>{const d=document.createElement('div');
+  d.className='c'+(f.id===cur?' cur':'')+(f.st==='done'?' done':'');
+  d.onclick=()=>{cur=f.id;render()};
+  d.innerHTML=`<span class="dot ${f.st==='done'?'done':f.st==='draft'?'draft':f.st==='out'?'out':''}"></span>
+   <div class="lab">${f.lab}</div><div class="vl">${sub(f)}</div><div class="foot">${tagFor(f)}</div>`;
+  G.appendChild(d)});
+ const n=F.filter(f=>f.st==='done').length,s=F.filter(f=>f.st==='skip').length;
+ document.getElementById('bar').style.width=((n+s)/6*100)+'%';
+ document.getElementById('progtx').textContent=`${n} of 6 settled${s?' · 1 parked':''}`;
+ detail();foot();
+}
+function detail(){
+ const D=document.getElementById('detail');const f=F.find(x=>x.id===cur);
+ if(!f){D.innerHTML='';return}
+ let b='';
+ if(f.st==='out')b=`<div style="font-size:13.5px;color:var(--ink2)">Priya has a link to just this field — the URL, why it's needed, and nothing else from this session. Nothing for you to do.</div>`;
+ else if(f.st==='draft')b=`<input type="text" value="https://northwind.okta.com/app/exk1f9/sso/saml/metadata">
+   <div style="margin-top:12px;display:flex;gap:7px"><button class="btn sm" onclick="confirmSSO()">Looks right — confirm</button><button class="btn ghost sm">Ask Priya</button></div>`;
+ else if(f.id==='region')b=`<div class="chips"><button class="chip" onclick="pickRegion('Mostly Europe')">Mostly Europe</button>
+   <button class="chip" onclick="pickRegion('Mostly US')">Mostly US</button><button class="chip" onclick="pickRegion('Split')">Split across both</button></div>`;
+ else if(f.id==='hook')b=`<input type="text" placeholder="https://northwind.co/hooks/meridian" style="margin-bottom:9px"><input type="password" value="whsec_9f2a41bb77c0">
+   <div style="margin-top:12px"><button class="btn sm" onclick="saveHook()">Save</button></div>`;
+ else if(f.id==='legacy')b=`<div class="chips"><button class="chip" onclick="prune()">Drop it</button><button class="chip" onclick="keep()">I actually have it</button></div>`;
+ else if(f.st==='done')b=`<input type="text" value="${f.val}">`;
+ else b=`<input type="text" placeholder="https://…">
+   <div class="hatches"><button class="hatch" onclick="talk()">💬 <b>Talk it through</b></button>
+   <button class="hatch" onclick="skipF()">↷ <b>Skip for now</b></button>
+   <button class="hatch" onclick="fwd()">👤 <b>Forward to someone</b></button></div>`;
+ const why={region:'Nobody thinks in region codes, so I asked it the way you\'d actually know it — where are most of your users?',
+  sso:'Lives in your identity provider\'s admin console. The one people get stuck on.',
+  hook:'The secret goes straight to Meridian\'s vault. Sarah never sees it and it can\'t be read back out of this page.',
+  legacy:'Nobody has ever answered this. Eleven sessions, zero answers — I think it\'s a dead field.',
+  billing:'Your browser had this one. Change it if it\'s wrong.',tech:'Settled.'}[f.id]||'';
+ D.innerHTML=`<div class="detail"><h3>${f.st==='draft'?"Priya's agent found it":f.lab}</h3><div class="why">${why}</div>${b}</div>`;
+}
+function foot(){const f=document.getElementById('footer');
+ if(F.filter(x=>x.st!=='done'&&x.st!=='skip').length){f.innerHTML='';return}
+ f.innerHTML=`<div class="done-panel"><b>I think we're done here.</b>
+  <div style="font-size:13px;color:var(--ink2);margin-top:5px">Nothing outstanding. Once you confirm, this goes to Meridian's provisioning endpoint.</div>
+  <div style="margin-top:13px"><button class="btn" onclick="finish()">Confirm and send</button></div><div id="payload"></div></div>`}
+
+window.pickRegion=v=>{m('me','',v);setTimeout(()=>{m('agent',"Sarah's agent",'Then <b>eu-central-1</b> — keeps you inside GDPR without a second contract.');
+ set('region','done','eu-central-1 · Frankfurt','human');cur='sso';render()},550)};
+window.talk=()=>{m('me','',"I don't know where to find this.");
+ setTimeout(()=>m('agent',"Sarah's agent",`If you're on Okta: <i>Applications → your app → Sign On → Identity Provider metadata</i>. If that's not your world, forwarding is genuinely faster.`),450)};
+window.skipF=()=>{set('sso','skip');sys('You parked SSO / IdP metadata URL');cur='hook';render()};
+window.fwd=()=>m('agent',"Sarah's agent",`Who owns identity at Northwind?
+ <div class="chips"><button class="chip" onclick="sendTo('Priya Raman')">Priya · Platform</button><button class="chip" onclick="sendTo('Dev Okafor')">Dev · Security</button></div>`);
+window.sendTo=w=>{set('sso','out');sys(`${w} was sent a link to 1 field`);
+ m('agent',"Sarah's agent",`Sent — just that one field, the reason, and nothing else from this session.`);cur='hook';render();setTimeout(priyaBack,7000)};
+function priyaBack(){sys('Priya opened her link');
+ setTimeout(()=>{m('priya','Priya Raman','Pulled it off our Okta tenant — my agent filled it. Over to you to confirm.');set('sso','draft');cur='sso';render()},1400)}
+window.confirmSSO=()=>{set('sso','done','https://northwind.okta.com/…','human');m('me','','Confirmed Priya\'s answer.');cur='hook';render()};
+window.saveHook=()=>{set('hook','done','••••••••••••','human');cur='legacy';render()};
+window.prune=()=>{const i=F.findIndex(x=>x.id==='legacy');if(i>-1)F.splice(i,1);cur=null;
+ m('agent',"Sarah's agent",'Dropped, and flagged to Sarah so the next customer never sees it.');render()};
+window.keep=()=>{set('legacy','done','NW-88213','human');cur=null;render()};
+window.summon=()=>{m('me','','Sarah — can we do SSO after go-live?');
+ setTimeout(()=>{sys('Sarah was pulled in');m('agent',"Sarah's agent",'Passed to Sarah — keep going, I\'ll drop her reply here.')},400);
+ setTimeout(()=>m('sarah','Sarah Kim · <span style="color:var(--ok)">just now</span>','Yes — fine to do SSO after go-live. Get me the webhook and I\'ll provision you today.'),3200)};
+window.userSay=()=>{const i=document.getElementById('say');if(!i.value.trim())return;m('me','',i.value);i.value='';
+ setTimeout(()=>m('agent',"Sarah's agent",'That one\'s Sarah\'s call — passing it over.'),450);
+ setTimeout(()=>m('sarah','Sarah Kim · <span style="color:var(--ok)">just now</span>','Yes, that works. Go ahead.'),3200)};
+document.getElementById('say').addEventListener('keydown',e=>{if(e.key==='Enter')userSay()});
+window.finish=()=>{document.getElementById('payload').innerHTML=`<pre>POST /provisioning/intake · 200 OK
+{
+  "account": "northwind",
+  "data_residency": "eu-central-1",
+  "sso_metadata_url": "https://northwind.okta.com/…",
+  "webhook": { "secret": "vault:whsec_***" },
+  "provenance": { "sso_metadata_url": "agent:priya · confirmed by human" }
+}</pre>`};
+m('agent',"Sarah's agent",'Two were already on file so I filled them in — billing and technical contact. Check me on those.');
+render();
+</script>
+</body>
+</html>

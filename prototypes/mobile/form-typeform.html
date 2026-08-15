@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Echo — cards & Typeform</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+--bg:#fcfcfb;--panel:#fff;--ink:#141414;--ink2:#5f5f5c;--ink3:#a3a39e;--ink4:#c8c8c3;
+--line:#eaeae6;--line2:#dcdcd6;
+--accent:#2f4858;--accentbg:#eef2f4;
+--ok:#2e6b4f;--okbg:#f2f7f4;--okline:#d6e7de;
+--out:#6a4a86;--outbg:#f7f2fb;--outline:#e4d9ee;
+}
+html,body{height:100%}
+body{font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;
+  display:flex;flex-direction:column;overflow:hidden;letter-spacing:-.005em;
+  padding-bottom:46px}   /* clears the prototype skin switcher */
+.proto-note{background:#141414;color:#fff;padding:7px 13px;font-size:10.5px;flex:none;line-height:1.35}
+.proto-note b{font-size:11px}
+.proto-note span{color:#918f8f}
+
+.topbar{background:var(--bg);padding:9px 14px;display:flex;align-items:center;gap:11px;flex:none;z-index:20}
+.mark{font-weight:600;font-size:15px;flex:none;letter-spacing:-.02em}
+.hbtn{flex:1;min-width:0;display:flex;align-items:center;gap:9px;border:1px solid var(--line2);
+  background:var(--panel);border-radius:11px;padding:7px 9px 7px 12px;font:inherit;text-align:left;
+  box-shadow:0 1px 1px rgba(20,20,20,.03);transition:.14s}
+.hbtn:active{transform:scale(.985);background:var(--bg)}
+.hb-t{flex:1;min-width:0;font-size:13.5px;font-weight:600;letter-spacing:-.01em;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb-c{flex:none;font-size:11.5px;font-weight:600;color:var(--accent);background:var(--accentbg);
+  border-radius:20px;padding:3px 9px;white-space:nowrap}
+.hb-x{flex:none;color:var(--ink4);font-size:9px}
+.av{width:27px;height:27px;border-radius:50%;background:#f0ece5;color:#7a5f42;
+  display:grid;place-items:center;font-size:10.5px;font-weight:600;flex:none}
+body.t-c .topbar{display:none}
+
+/* ================= list view (A / B / D) ================= */
+.list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 15px 250px}
+body.t-c .list{display:none}
+.title{font-size:26px;letter-spacing:-.032em;line-height:1.12;font-weight:600;margin:8px 0 4px}
+.sub{font-size:13px;color:var(--ink3);margin-bottom:22px}
+.grp{font-size:10px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink4);margin:22px 0 9px}
+.grp:first-of-type{margin-top:0}
+
+.f{background:var(--panel);border:1px solid var(--line2);border-radius:14px;margin-bottom:10px;
+  padding:15px 16px;transition:border-color .16s,box-shadow .16s}
+.f[data-st="done"]{background:var(--okbg);border-color:var(--okline)}
+.f[data-st="out"]{background:var(--outbg);border-color:var(--outline)}
+.f.open{border-color:var(--accent);box-shadow:0 0 0 3px var(--accentbg)}
+
+/* A — label above input, nothing nested */
+.flab{font-size:11.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);
+  display:flex;align-items:center;gap:7px}
+.flab .tk{font-size:11px;color:var(--ok)}
+.f[data-st="out"] .flab .tk{color:var(--out)}
+.fin{width:100%;font:inherit;font-size:19px;letter-spacing:-.015em;padding:7px 0 0;
+  border:none;background:none;color:var(--ink);display:block}
+.fin::placeholder{color:var(--ink4)}
+.fin:focus{outline:none}
+.fval{font-size:19px;letter-spacing:-.015em;padding-top:6px;color:var(--ink);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.f[data-st="out"] .fval,.f[data-st="todo"] .fval{font-size:15px;color:var(--ink3);letter-spacing:-.005em}
+.rule{height:1.5px;background:var(--line2);margin-top:9px;transform-origin:left center;transition:.2s}
+.f.open .rule{background:var(--accent)}
+.f[data-st="done"] .rule,.f[data-st="out"] .rule{display:none}
+.fh{font-size:12.5px;color:var(--ink3);margin-top:10px;line-height:1.45}
+.fa{display:flex;align-items:center;gap:14px;margin-top:14px}
+.go{border:none;background:var(--ink);color:#fff;border-radius:9px;padding:9px 18px;
+  font:inherit;font-size:13.5px;font-weight:600}
+.escs{display:flex;gap:14px;margin-left:auto}
+.esc{border:none;background:none;font:inherit;font-size:12.5px;color:var(--ink3);padding:3px 0}
+.fold{display:none}
+.f.open .fold{display:block}
+
+/* B — the plain-language question leads, label demoted to a caption */
+body.t-b .f.open .flab{order:2;margin-top:11px}
+body.t-b .fq{display:none}
+body.t-b .f.open .fq{display:block;font-size:21px;font-weight:600;letter-spacing:-.026em;
+  line-height:1.2;margin-bottom:3px}
+body.t-b .f.open .inner{display:flex;flex-direction:column}
+body.t-b .f.open .fin{order:3}
+body.t-b .f.open .rule{order:4}
+body.t-b .f.open .fh{order:1;margin:0 0 12px}
+
+/* D — the compact card we had before */
+body.t-d .flab{font-size:15px;font-weight:600;letter-spacing:-.01em;text-transform:none;color:var(--ink)}
+body.t-d .fval{font-size:13.5px;color:var(--ink2);padding-top:2px}
+body.t-d .fin{font-size:16px;border:1px solid var(--line2);border-radius:9px;padding:11px 12px;
+  background:#fff;margin-top:9px}
+body.t-d .rule{display:none}
+body.t-d .f{padding:13px}
+
+/* ================= C · Typeform stepper ================= */
+.step{flex:1;display:none;flex-direction:column;padding:0 22px;overflow-y:auto}
+body.t-c .step{display:flex}
+.step-in{margin:auto 0;padding:34px 0 24px;width:100%;max-width:560px}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:13px;display:flex;align-items:center;gap:8px}
+.eyebrow .n{background:var(--accent);color:#fff;border-radius:5px;padding:2px 6px;
+  font-size:10.5px;letter-spacing:.04em}
+.sq{font-size:31px;font-weight:600;letter-spacing:-.036em;line-height:1.12;margin-bottom:9px}
+.sh{font-size:14.5px;color:var(--ink3);line-height:1.5;margin-bottom:28px}
+.sin{width:100%;font:inherit;font-size:25px;letter-spacing:-.022em;padding:6px 0 13px;
+  border:none;border-bottom:2px solid var(--line2);background:none;color:var(--ink)}
+.sin::placeholder{color:var(--ink4)}
+.sin:focus{outline:none;border-bottom-color:var(--accent)}
+.sok{display:flex;align-items:center;gap:14px;margin-top:26px}
+.sok button{border:none;background:var(--ink);color:#fff;border-radius:10px;padding:13px 26px;
+  font:inherit;font-size:15px;font-weight:600;letter-spacing:-.01em}
+.kbd{font-size:12px;color:var(--ink3)}
+.kbd b{font-weight:600;color:var(--ink2)}
+.sesc{display:flex;gap:16px;margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
+.sesc button{border:none;background:none;font:inherit;font-size:13px;color:var(--ink3);padding:4px 0}
+.sdone{font-size:19px;color:var(--ink2);line-height:1.5}
+.sdone b{color:var(--ink);font-weight:600}
+
+.stepfoot{flex:none;padding:12px 22px calc(12px + env(safe-area-inset-bottom));display:none;
+  align-items:center;gap:13px;border-top:1px solid var(--line);background:var(--bg)}
+body.t-c .stepfoot{display:flex}
+.nav{border:1px solid var(--line2);background:var(--panel);border-radius:9px;width:38px;height:38px;
+  font-size:14px;color:var(--ink2);flex:none;display:grid;place-items:center}
+.nav:disabled{color:var(--ink4);background:var(--bg)}
+.pgtrack{flex:1;height:3px;background:var(--line);border-radius:2px;overflow:hidden}
+.pgtrack i{display:block;height:100%;width:100%;background:var(--ok);transform-origin:left center;
+  transform:scaleX(0);transition:transform .4s cubic-bezier(.4,0,.2,1)}
+.pgn{font-size:12.5px;color:var(--ink3);font-variant-numeric:tabular-nums;flex:none}
+
+.foot{position:fixed;left:0;right:0;bottom:46px;background:var(--bg);border-top:1px solid var(--line);
+  padding:12px 15px;z-index:40}
+body.t-c .foot{display:none}
+.frow{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.ft{font-size:14px;font-weight:600;letter-spacing:-.01em}
+.fs2{font-size:12.5px;color:var(--ink3);margin-left:auto}
+.track{height:2px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:12px}
+.track i{display:block;height:100%;width:100%;background:var(--ok);transform-origin:left center;
+  transform:scaleX(0);transition:transform .45s cubic-bezier(.4,0,.2,1)}
+.send{width:100%;border:none;background:var(--ink);color:#fff;border-radius:11px;padding:14px;
+  font:inherit;font-size:15px;font-weight:600;letter-spacing:-.01em}
+
+.sw{position:fixed;left:0;right:0;bottom:0;z-index:120;background:#141414;
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:flex;gap:6px;align-items:center;overflow-x:auto}
+.sw h4{font-size:9px;text-transform:uppercase;letter-spacing:.09em;color:#8d8d8d;font-weight:700;flex:none;margin-right:3px}
+.sw button{flex:none;border:1px solid #313131;background:#212121;color:#dcdcdc;
+  font:inherit;font-size:11.5px;padding:7px 11px;border-radius:7px;white-space:nowrap}
+.sw button[aria-pressed="true"]{background:#fff;color:#141414;border-color:#fff;font-weight:600}
+
+.toast{position:fixed;left:50%;bottom:206px;transform:translateX(-50%) translateY(8px);background:#141414;
+  color:#fff;font-size:12.5px;padding:10px 15px;border-radius:10px;opacity:0;pointer-events:none;
+  transition:.2s;z-index:200;max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body class="t-a">
+<div class="proto-note"><b>Cards &amp; Typeform</b> <span>A and B keep the card but drop the nested box. C is one question at a time.</span></div>
+
+<div class="topbar">
+  <span class="mark">echo</span>
+  <button class="hbtn" id="hbtn">
+    <span class="hb-t" id="hbt"></span><span class="hb-c" id="hbc"></span><span class="hb-x">&#9660;</span>
+  </button>
+  <span class="av">SK</span>
+</div>
+
+<div class="list" id="list">
+  <div class="title">Everything Sarah needs</div>
+  <div class="sub" id="sub"></div>
+  <div id="rows"></div>
+</div>
+
+<div class="step" id="step"><div class="step-in" id="stepin"></div></div>
+<div class="stepfoot">
+  <button class="nav" id="prev">&#8593;</button>
+  <button class="nav" id="next">&#8595;</button>
+  <span class="pgtrack"><i id="pgi"></i></span>
+  <span class="pgn" id="pgn"></span>
+</div>
+
+<div class="foot">
+  <div class="frow"><span class="ft" id="ft"></span><span class="fs2" id="fs2"></span></div>
+  <div class="track"><i id="track"></i></div>
+  <button class="send" id="send"></button>
+</div>
+
+<div class="sw">
+  <h4>Skin</h4>
+  <button data-t="t-a" aria-pressed="true">A &middot; Card, label above</button>
+  <button data-t="t-b" aria-pressed="false">B &middot; Card, question-led</button>
+  <button data-t="t-c" aria-pressed="false">C &middot; Typeform</button>
+  <button data-t="t-d" aria-pressed="false">D &middot; Card, compact</button>
+</div>
+
+<script>
+const F=[
+ {id:'billing',lab:'Billing contact',q:'Who should we bill?',h:'Invoices and receipts go here',
+  v:'ap@northwind.co',st:'done'},
+ {id:'tech',lab:'Technical contact',q:'Who owns this integration?',h:'For incident and API notices',
+  v:'m.chen@northwind.co',st:'done'},
+ {id:'region',lab:'Data residency',q:'Where are most of your users?',
+  h:'Sarah needs a data residency region — this is easier to answer than the jargon.',
+  v:'eu-central-1',st:'done'},
+ {id:'sso',lab:'SSO / IdP URL',q:'',h:'',v:'Waiting on Priya',st:'out'},
+ {id:'hook',lab:'Webhook + secret',q:'Where should we send events?',
+  h:'Encrypted on entry — Sarah never sees the secret.',v:'',st:'todo',secret:true},
+ {id:'legacy',lab:'Legacy account ID',q:'Do you have a legacy account ID?',
+  h:'Nobody has ever answered this one. Leave it blank and Sarah drops it.',v:'',st:'todo'},
+];
+let open=null, si=0;
+const $=i=>document.getElementById(i);
+const DONE=()=>F.filter(f=>f.st==='done').length;
+const LEFT=()=>F.filter(f=>f.st==='todo').length;
+const OUT =()=>F.filter(f=>f.st==='out').length;
+const NEXT=()=>F.find(f=>f.st==='todo')||F[0];
+const TK={done:'✓',out:'→',todo:''};
+let tt;const toast=document.createElement('div');toast.className='toast';document.body.appendChild(toast);
+function say(m){toast.textContent=m;toast.classList.add('on');clearTimeout(tt);
+  tt=setTimeout(()=>toast.classList.remove('on'),2100)}
+
+function paintList(){
+  $('hbt').textContent=NEXT().lab;
+  $('hbc').textContent=LEFT()?LEFT()+' left':'done';
+  $('sub').textContent=DONE()+' of '+F.length+' settled · '+LEFT()+' still need you';
+  $('ft').textContent=LEFT()?LEFT()+' left to fill':'Nothing left to fill';
+  $('fs2').textContent=DONE()+' settled'+(OUT()?' · '+OUT()+' with Priya':'');
+  $('track').style.transform='scaleX('+(DONE()/F.length)+')';
+  $('send').textContent=LEFT()?'Save what I have':'Save and send to Sarah';
+  const todo=F.filter(f=>f.st==='todo'), rest=F.filter(f=>f.st!=='todo');
+  const one=f=>`<div class="f ${open===f.id?'open':''}" data-st="${f.st}" id="f-${f.id}" onclick="tap('${f.id}')">
+    <div class="inner">
+      <div class="flab">${f.lab}${TK[f.st]?`<span class="tk">${TK[f.st]}</span>`:''}</div>
+      ${f.st==='done'
+        ? `<div class="fval">${f.secret?'••••••••••':f.v}</div>`
+        : f.st==='out'
+        ? `<div class="fval">${f.v} · she has a link to this one field</div>`
+        : open===f.id
+          ? `<div class="fq">${f.q}</div>
+             <input class="fin" id="in-${f.id}" placeholder="${f.id==='hook'?'https://northwind.co/hooks/…':'Your answer'}">
+             <div class="rule"></div>
+             <div class="fh">${f.h}</div>`
+          : `<div class="fval">Tap to answer</div>`}
+    </div>
+    ${open===f.id?`<div class="fold">
+      <div class="fa"><button class="go" onclick="save(event,'${f.id}')">Save</button>
+        <span class="escs">
+          <button class="esc" onclick="esc(event,'talk')">Ask</button>
+          <button class="esc" onclick="esc(event,'skip')">Skip</button>
+          <button class="esc" onclick="esc(event,'fwd')">Forward</button>
+        </span></div></div>`:''}
+  </div>`;
+  $('rows').innerHTML=
+    (todo.length?'<div class="grp">Needs you</div>'+todo.map(one).join(''):'')+
+    (rest.length?'<div class="grp">Settled</div>'+rest.map(one).join(''):'');
+}
+function paintStep(){
+  const f=F[si];
+  $('pgn').textContent=(si+1)+' / '+F.length;
+  $('pgi').style.transform='scaleX('+(DONE()/F.length)+')';
+  $('prev').disabled=si===0; $('next').disabled=si===F.length-1;
+  const done=f.st==='done', out=f.st==='out';
+  $('stepin').innerHTML=`
+    <div class="eyebrow"><span class="n">${si+1}</span>${f.lab}</div>
+    ${out
+      ? `<div class="sq">This one is with Priya</div>
+         <div class="sh">She has a link to this single field. It lands here the moment she answers.</div>`
+      : done
+      ? `<div class="sq">${f.q}</div>
+         <div class="sdone"><b>${f.secret?'••••••••••':f.v}</b><br>Settled — you can change it.</div>
+         <div class="sok"><button onclick="reopen()">Change answer</button></div>`
+      : `<div class="sq">${f.q}</div>
+         <div class="sh">${f.h}</div>
+         <input class="sin" id="sin" placeholder="${f.id==='hook'?'https://northwind.co/hooks/…':'Type your answer'}">
+         <div class="sok"><button onclick="stepSave()">OK</button>
+           <span class="kbd">press <b>Enter &#8629;</b></span></div>
+         <div class="sesc">
+           <button onclick="esc(event,'talk')">Ask the agent</button>
+           <button onclick="esc(event,'skip')">Skip for now</button>
+           <button onclick="esc(event,'fwd')">Forward this one</button>
+         </div>`}`;
+  const el=$('sin'); if(el){el.focus();
+    el.addEventListener('keydown',e=>{if(e.key==='Enter')stepSave()})}
+}
+function paint(){paintList(); if(document.body.classList.contains('t-c'))paintStep()}
+
+window.tap=id=>{
+  const f=F.find(x=>x.id===id);
+  if(f.st==='out')return say('Priya has this one');
+  if(f.st==='done'&&open!==id){open=id;paint();
+    const el=$('in-'+id); if(el){el.value=f.secret?'':f.v;el.focus()}
+    requestAnimationFrame(()=>$('f-'+id).scrollIntoView({block:'center',behavior:'smooth'}));
+    return}
+  open = open===id ? null : id;
+  paint();
+  if(open){
+    const el=$('in-'+id); el&&el.focus();
+    // an expanded card must not leave Save under the fixed footer
+    requestAnimationFrame(()=>$('f-'+id).scrollIntoView({block:'center',behavior:'smooth'}));
+  }
+};
+window.save=(e,id)=>{
+  e.stopPropagation();
+  const f=F.find(x=>x.id===id), v=$('in-'+id).value.trim();
+  if(!v)return say('Nothing to save yet');
+  f.v=v;f.st='done';open=null;paint();say('Saved · tap to edit any time');
+};
+window.stepSave=()=>{
+  const f=F[si], v=$('sin').value.trim();
+  if(!v)return say('Nothing to save yet');
+  f.v=v;f.st='done';paint();
+  const nxt=F.findIndex((x,i)=>i>si&&x.st==='todo');
+  setTimeout(()=>{si=nxt>-1?nxt:Math.min(si+1,F.length-1);paint()},260);
+};
+window.reopen=()=>{F[si].st='todo';F[si].v='';paint()};
+window.esc=(e,k)=>{e.stopPropagation();
+  say(k==='talk'?'Opens Chat so the agent can walk you through it'
+    :k==='skip'?'Parked — stays on your list'
+    :'Sends this one field to someone else')};
+$('prev').onclick=()=>{si=Math.max(0,si-1);paint()};
+$('next').onclick=()=>{si=Math.min(F.length-1,si+1);paint()};
+$('hbtn').onclick=()=>say('Opens the full index');
+$('send').onclick=()=>say(LEFT()?'Saved · Sarah sees what you have':'Sent to Sarah');
+document.querySelectorAll('.sw button').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('.sw button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    document.body.className=b.dataset.t;
+    if(b.dataset.t==='t-c'){si=F.findIndex(f=>f.st==='todo');if(si<0)si=0}
+    paint();
+  };
+});
+paint();
+</script>
+</body>
+</html>

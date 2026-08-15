@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Echo — prototypes</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#fcfcfb;--panel:#fff;--ink:#141414;--ink2:#5f5f5c;--ink3:#a3a39e;--ink4:#c8c8c3;
+--line:#eaeae6;--line2:#dcdcd6;--accent:#2f4858;--accentbg:#eef2f4;
+--ok:#2e6b4f;--okbg:#f2f7f4;
+}
+body{font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
+.wrap{max-width:1000px;margin:0 auto;padding:44px 26px 90px}
+h1{font-size:30px;letter-spacing:-.035em;line-height:1.1;font-weight:600}
+.sub{color:var(--ink2);margin-top:7px;max-width:600px;font-size:14.5px}
+.hint{margin-top:16px;font-size:13px;color:var(--ink3);display:flex;align-items:center;gap:8px}
+kbd{font:inherit;font-size:12px;background:var(--panel);border:1px solid var(--line2);
+  border-radius:5px;padding:2px 7px;color:var(--ink2)}
+
+.sec{margin-top:40px}
+.sech{display:flex;align-items:baseline;gap:11px;margin-bottom:4px;flex-wrap:wrap}
+.sech h2{font-size:17px;letter-spacing:-.02em;font-weight:600}
+.badge{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  background:var(--accentbg);color:var(--accent);border-radius:20px;padding:3px 9px}
+.badge.new{background:var(--okbg);color:var(--ok)}
+.secp{font-size:13.5px;color:var(--ink3);margin-bottom:14px;max-width:640px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:10px}
+a.card{display:block;text-decoration:none;color:inherit;background:var(--panel);
+  border:1px solid var(--line2);border-radius:12px;padding:14px 15px;transition:.14s}
+a.card:hover{border-color:var(--accent);box-shadow:0 3px 14px rgba(20,20,20,.07);transform:translateY(-1px)}
+a.card .n{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink4)}
+a.card .t{font-size:15px;font-weight:600;letter-spacing:-.012em;margin:3px 0 4px}
+a.card .d{font-size:12.5px;color:var(--ink3);line-height:1.45}
+a.card.lead{background:var(--accent);border-color:var(--accent)}
+a.card.lead .n{color:rgba(255,255,255,.55)}
+a.card.lead .t{color:#fff}
+a.card.lead .d{color:rgba(255,255,255,.72)}
+a.card.contact{background:var(--accentbg);border-color:#cfdae1}
+.foot{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink3);line-height:1.6}
+.foot code{font:inherit;font-size:12px;background:var(--panel);border:1px solid var(--line2);
+  border-radius:5px;padding:1px 6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Echo prototypes</h1>
+  <p class="sub">Everything built so far, newest first. Every link opens in this tab &mdash; use back to return.</p>
+  <p class="hint">Bookmark this page. When something changes, just hit <kbd>&#8984;R</kbd>.</p>
+
+  <div class="sec">
+    <div class="sech"><h2>Responder session</h2><span class="badge new">latest</span></div>
+    <p class="secp">One field on screen at a time. Sarah opens the session herself; the agent stays quiet until asked.</p>
+    <div class="grid">
+      <a class="card lead" href="mobile/focus.html">
+        <div class="n">Current</div><div class="t">One thing at a time</div>
+        <div class="d">Sarah&rsquo;s note, one field, three ways of showing what&rsquo;s left</div></a>
+      <a class="card" href="mobile/chat-refined.html">
+        <div class="n">Modes</div><div class="t">Chat &amp; form</div>
+        <div class="d">One field component rendered into both modes</div></a>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sech"><h2>The field itself</h2></div>
+    <p class="secp">How a single question looks and behaves. Later files supersede earlier ones.</p>
+    <div class="grid">
+      <a class="card" href="mobile/form-refined.html">
+        <div class="n">Decided</div><div class="t">Refined field</div>
+        <div class="d">Question is the label, field name underneath, encryption said once</div></a>
+      <a class="card" href="mobile/form-lean.html">
+        <div class="n">Compare</div><div class="t">Lean field</div>
+        <div class="d">Four ways to arrange the expanded state</div></a>
+      <a class="card" href="mobile/form-typeform.html">
+        <div class="n">Compare</div><div class="t">Cards &amp; Typeform</div>
+        <div class="d">Label-above-input, plus a one-question-per-screen stepper</div></a>
+      <a class="card" href="mobile/form-lightweight.html">
+        <div class="n">Compare</div><div class="t">Lightweight form</div>
+        <div class="d">Hairline, label-above, editorial, cards</div></a>
+      <a class="card" href="mobile/form-states.html">
+        <div class="n">Behaviour</div><div class="t">Form states</div>
+        <div class="d">Filling collapses a field instead of emptying it</div></a>
+      <a class="card" href="mobile/header-treatments.html">
+        <div class="n">Compare</div><div class="t">Header treatments</div>
+        <div class="d">Five compact headers, with an 18-field stress test</div></a>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sech"><h2>Scope panel &mdash; mobile</h2><span class="badge">8 options</span></div>
+    <p class="secp">Replacing the fixed rail with something that survives a phone.</p>
+    <div class="grid">
+      <a class="card contact" href="mobile/index.html">
+        <div class="n">Contact sheet</div><div class="t">All eight, in phone frames</div>
+        <div class="d">Bottom sheet, float card, full screen, thumb dock, in-flow, header nav &times;2, chat/form toggle</div></a>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sech"><h2>Scope panel &mdash; desktop</h2><span class="badge">5 options</span></div>
+    <p class="secp">First pass at making the rail modern: tick index, status pill, chapter bar, peek drawer, &#8984;K.</p>
+    <div class="grid">
+      <a class="card contact" href="nav/index.html">
+        <div class="n">Contact sheet</div><div class="t">All five directions</div>
+        <div class="d">Each card shows its collapsed state as a live sketch</div></a>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sech"><h2>Tagging in Sarah</h2><span class="badge">6 options</span></div>
+    <p class="secp">How the responder gets a private line to the person who sent the link.</p>
+    <div class="grid">
+      <a class="card contact" href="dm/index.html">
+        <div class="n">Contact sheet</div><div class="t">Five directions</div>
+        <div class="d">Composer toggle, guest presence, lane strip, inline mention, slide-over</div></a>
+      <a class="card" href="dm/option-6-presence-sheet.html">
+        <div class="n">Decided</div><div class="t">Presence + private swap</div>
+        <div class="d">Guests top-right, tap to swap the whole surface, <code>/</code> or <code>@</code> for power users</div></a>
+      <a class="card" href="dm/rail-treatments.html">
+        <div class="n">Detail</div><div class="t">Rail while private</div>
+        <div class="d">Dim 45 / soft 78 / none / locked</div></a>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sech"><h2>Session layout</h2><span class="badge">original</span></div>
+    <p class="secp">The first exploration, and the option-1 build that everything since has come from.</p>
+    <div class="grid">
+      <a class="card" href="option-1-split-rail.html">
+        <div class="n">Built out</div><div class="t">Split rail</div>
+        <div class="d">The audited and updated version &mdash; rail left, receipt, quiet hatches</div></a>
+      <a class="card" href="layout.html">
+        <div class="n">Contact sheet</div><div class="t">All five layouts</div>
+        <div class="d">Split rail, thread-primary, list-primary, focus mode, live board</div></a>
+    </div>
+  </div>
+
+  <div class="foot">
+    Served from <code>~/dev/echo/prototypes</code>.
+    Restart anytime with <code>cd ~/dev/echo/prototypes &amp;&amp; python3 -m http.server 8420</code>.
+  </div>
+</div>
+</body>
+</html>

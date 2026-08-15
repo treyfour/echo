@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Echo — refined field</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+--bg:#fcfcfb;--panel:#fff;--ink:#141414;--ink2:#5f5f5c;--ink3:#a3a39e;--ink4:#c8c8c3;
+--line:#eaeae6;--line2:#dcdcd6;
+--accent:#2f4858;--accentbg:#eef2f4;
+--ok:#2e6b4f;--okbg:#f2f7f4;--okline:#d6e7de;
+--out:#6a4a86;--outbg:#f7f2fb;--outline:#e4d9ee;
+}
+html,body{height:100%}
+body{font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;
+  display:flex;flex-direction:column;overflow:hidden;letter-spacing:-.005em}
+.proto-note{background:#141414;color:#fff;padding:7px 13px;font-size:10.5px;flex:none;line-height:1.35}
+.proto-note b{font-size:11px}
+.proto-note span{color:#918f8f}
+
+.topbar{background:var(--bg);padding:9px 14px;display:flex;align-items:center;gap:11px;flex:none;z-index:20}
+.mark{font-weight:600;font-size:15px;flex:none;letter-spacing:-.02em}
+.hbtn{flex:1;min-width:0;display:flex;align-items:center;gap:9px;border:1px solid var(--line2);
+  background:var(--panel);border-radius:11px;padding:7px 9px 7px 12px;font:inherit;text-align:left;
+  box-shadow:0 1px 1px rgba(20,20,20,.03);transition:.14s}
+.hbtn:active{transform:scale(.985);background:var(--bg)}
+.hb-t{flex:1;min-width:0;font-size:13.5px;font-weight:600;letter-spacing:-.01em;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb-c{flex:none;font-size:11.5px;font-weight:600;color:var(--accent);background:var(--accentbg);
+  border-radius:20px;padding:3px 9px;white-space:nowrap}
+.hb-x{flex:none;color:var(--ink4);font-size:9px}
+.av{width:27px;height:27px;border-radius:50%;background:#f0ece5;color:#7a5f42;
+  display:grid;place-items:center;font-size:10.5px;font-weight:600;flex:none}
+
+.list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 15px 200px}
+.title{font-size:26px;letter-spacing:-.032em;line-height:1.12;font-weight:600;margin:8px 0 4px}
+.sub{font-size:13px;color:var(--ink3)}
+/* said once for the whole session, not on every field — a line, not a box */
+.trust{display:flex;align-items:center;gap:7px;margin:9px 0 22px;
+  font-size:12.5px;color:var(--ink3);line-height:1.4}
+.trust .lk{flex:none;font-size:11px;opacity:.75}
+.grp{font-size:10px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink4);margin:24px 0 9px}
+.grp:first-of-type{margin-top:0}
+
+.f{background:var(--panel);border:1px solid var(--line2);border-radius:14px;margin-bottom:10px;
+  padding:15px 16px;transition:border-color .16s,box-shadow .16s}
+.f[data-st="done"]{background:var(--okbg);border-color:var(--okline)}
+.f[data-st="out"]{background:var(--outbg);border-color:var(--outline)}
+.f.open{border-color:var(--accent);box-shadow:0 0 0 3px var(--accentbg);padding:17px 16px 16px}
+
+/* collapsed */
+.cap{font-size:11.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);
+  display:flex;align-items:center;gap:7px}
+.cap .tk{font-size:11px;color:var(--ok)}
+.f[data-st="out"] .cap .tk{color:var(--out)}
+.val{font-size:19px;letter-spacing:-.015em;padding-top:6px;color:var(--ink);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.f[data-st="out"] .val,.f[data-st="todo"] .val{font-size:15px;color:var(--ink3);letter-spacing:-.005em}
+
+/* expanded — one label, one input, the jargon named quietly underneath */
+.fold{display:none}
+.f.open .fold{display:block}
+.f.open .cap,.f.open .val{display:none}
+.lbl{font-size:17px;font-weight:500;letter-spacing:-.018em;line-height:1.3;margin-bottom:9px}
+.in{width:100%;font:inherit;font-size:19px;letter-spacing:-.015em;padding:6px 0 10px;
+  border:none;border-bottom:1.5px solid var(--line2);background:none;color:var(--ink);display:block}
+.in::placeholder{color:var(--ink4)}
+.in:focus{outline:none;border-bottom-color:var(--accent)}
+.meta{margin-top:11px;font-size:12.5px;color:var(--ink3);line-height:1.45}
+.meta .name{color:var(--ink2)}
+.meta .extra{display:block;margin-top:3px}
+.acts{display:flex;align-items:center;gap:14px;margin-top:17px}
+.go{border:none;background:var(--ink);color:#fff;border-radius:9px;padding:9px 18px;
+  font:inherit;font-size:13.5px;font-weight:600}
+.escs{display:flex;gap:14px;margin-left:auto}
+.esc{border:none;background:none;font:inherit;font-size:12.5px;color:var(--ink3);padding:3px 0}
+
+.foot{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);
+  padding:12px 15px calc(12px + env(safe-area-inset-bottom));z-index:40}
+.frow{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.ft{font-size:14px;font-weight:600;letter-spacing:-.01em}
+.fs2{font-size:12.5px;color:var(--ink3);margin-left:auto}
+.track{height:2px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:12px}
+.track i{display:block;height:100%;width:100%;background:var(--ok);transform-origin:left center;
+  transform:scaleX(0);transition:transform .45s cubic-bezier(.4,0,.2,1)}
+.send{width:100%;border:none;background:var(--ink);color:#fff;border-radius:11px;padding:14px;
+  font:inherit;font-size:15px;font-weight:600;letter-spacing:-.01em}
+
+.toast{position:fixed;left:50%;bottom:158px;transform:translateX(-50%) translateY(8px);background:#141414;
+  color:#fff;font-size:12.5px;padding:10px 15px;border-radius:10px;opacity:0;pointer-events:none;
+  transition:.2s;z-index:200;max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="proto-note"><b>Refined field</b> <span>Question is the label. The field&rsquo;s real name sits under the input. Encryption is stated once, up top.</span></div>
+
+<div class="topbar">
+  <span class="mark">echo</span>
+  <button class="hbtn" id="hbtn">
+    <span class="hb-t" id="hbt"></span><span class="hb-c" id="hbc"></span><span class="hb-x">&#9660;</span>
+  </button>
+  <span class="av">SK</span>
+</div>
+
+<div class="list">
+  <div class="title">Everything Sarah needs</div>
+  <div class="sub" id="sub"></div>
+  <div class="trust"><span class="lk">&#128274;</span>
+    <span>Encrypted on the way in. Sarah never sees secrets.</span></div>
+  <div id="rows"></div>
+</div>
+
+<div class="foot">
+  <div class="frow"><span class="ft" id="ft"></span><span class="fs2" id="fs2"></span></div>
+  <div class="track"><i id="track"></i></div>
+  <button class="send" id="send"></button>
+</div>
+
+<script>
+const F=[
+ {id:'billing',lab:'Billing contact',q:'Who should we bill?',v:'ap@northwind.co',st:'done'},
+ {id:'tech',lab:'Technical contact',q:'Who owns this integration?',v:'m.chen@northwind.co',st:'done'},
+ {id:'region',lab:'Data residency',q:'Where are most of your users?',v:'eu-central-1',st:'done'},
+ {id:'sso',lab:'SSO / IdP URL',q:'What&rsquo;s your IdP metadata URL?',v:'Waiting on Priya',st:'out'},
+ {id:'hook',lab:'Webhook + secret',q:'Where should we send events?',v:'',st:'todo',secret:true},
+ {id:'legacy',lab:'Legacy account ID',q:'Do you have a legacy account ID?',v:'',st:'todo',
+  extra:'Nobody has ever answered this one. Leave it blank and Sarah drops it.'},
+];
+let open=null;
+const $=i=>document.getElementById(i);
+const DONE=()=>F.filter(f=>f.st==='done').length;
+const LEFT=()=>F.filter(f=>f.st==='todo').length;
+const OUT =()=>F.filter(f=>f.st==='out').length;
+const NEXT=()=>F.find(f=>f.st==='todo')||F[0];
+const TK={done:'✓',out:'→',todo:''};
+let tt;const toast=document.createElement('div');toast.className='toast';document.body.appendChild(toast);
+function say(m){toast.textContent=m;toast.classList.add('on');clearTimeout(tt);
+  tt=setTimeout(()=>toast.classList.remove('on'),2100)}
+
+function paint(){
+  $('hbt').textContent=NEXT().lab;
+  $('hbc').textContent=LEFT()?LEFT()+' left':'done';
+  $('sub').textContent=DONE()+' of '+F.length+' settled · '+LEFT()+' still need you';
+  $('ft').textContent=LEFT()?LEFT()+' left to fill':'Nothing left to fill';
+  $('fs2').textContent=DONE()+' settled'+(OUT()?' · '+OUT()+' with Priya':'');
+  $('track').style.transform='scaleX('+(DONE()/F.length)+')';
+  $('send').textContent=LEFT()?'Save what I have':'Save and send to Sarah';
+  const todo=F.filter(f=>f.st==='todo'), rest=F.filter(f=>f.st!=='todo');
+  const one=f=>`<div class="f ${open===f.id?'open':''}" data-st="${f.st}" id="f-${f.id}" onclick="tap('${f.id}')">
+    <div class="cap">${f.lab}${TK[f.st]?`<span class="tk">${TK[f.st]}</span>`:''}</div>
+    <div class="val">${f.st==='done'?(f.secret?'••••••••••':f.v)
+      :f.st==='out'?f.v+' · she has a link to this one field':'Tap to answer'}</div>
+    ${f.st==='out'?'':`<div class="fold">
+      <div class="lbl">${f.q}</div>
+      <input class="in" id="in-${f.id}" placeholder="${f.id==='hook'?'https://northwind.co/hooks/…':'Your answer'}">
+      <div class="meta"><span class="name">${f.lab}</span>${f.extra?`<span class="extra">${f.extra}</span>`:''}</div>
+      <div class="acts"><button class="go" onclick="save(event,'${f.id}')">Save</button>
+        <span class="escs">
+          <button class="esc" onclick="esc(event,'talk')">Ask</button>
+          <button class="esc" onclick="esc(event,'skip')">Skip</button>
+          <button class="esc" onclick="esc(event,'fwd')">Forward</button>
+        </span></div>
+    </div>`}
+  </div>`;
+  $('rows').innerHTML=
+    (todo.length?'<div class="grp">Needs you</div>'+todo.map(one).join(''):'')+
+    (rest.length?'<div class="grp">Settled</div>'+rest.map(one).join(''):'');
+}
+window.tap=id=>{
+  const f=F.find(x=>x.id===id);
+  if(f.st==='out')return say('Priya has this one');
+  open = open===id ? null : id;
+  paint();
+  if(open){
+    const el=$('in-'+id);
+    if(el){ if(f.st==='done'&&!f.secret)el.value=f.v; el.focus(); }
+    requestAnimationFrame(()=>$('f-'+id).scrollIntoView({block:'center',behavior:'smooth'}));
+  }
+};
+window.save=(e,id)=>{
+  e.stopPropagation();
+  const f=F.find(x=>x.id===id), v=$('in-'+id).value.trim();
+  if(!v)return say('Nothing to save yet');
+  f.v=v;f.st='done';open=null;paint();say('Saved · tap to edit any time');
+};
+window.esc=(e,k)=>{e.stopPropagation();
+  say(k==='talk'?'Opens Chat so the agent can walk you through it'
+    :k==='skip'?'Parked — stays on your list':'Sends this one field to someone else')};
+$('hbtn').onclick=()=>say('Opens the full index');
+$('send').onclick=()=>say(LEFT()?'Saved · Sarah sees what you have':'Sent to Sarah');
+paint();
+tap('hook');
+</script>
+</body>
+</html>

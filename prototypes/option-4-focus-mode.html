@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Echo — Option 4: Focus Mode</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#fbfbfa;--panel:#fff;--ink:#1a1a1a;--ink2:#6b6b6b;--ink3:#a0a09c;--line:#e6e6e3;--line2:#d2d2ce;
+--agent:#43536f;--agentbg:#eef1f7;--draft:#7d6222;--draftbg:#faf4e6;--out:#61457a;--outbg:#f4eef8;--ok:#33624a;--okbg:#eef5f1;--r:8px}
+body{font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+.proto-note{background:#1a1a1a;color:#fff;padding:10px 18px;font-size:12px;display:flex;gap:14px;flex-wrap:wrap}
+.proto-note b{font-size:13px}.proto-note span{color:#9a9a9a}
+
+.top{background:var(--panel);border-bottom:1px solid var(--line);padding:13px 24px;display:flex;align-items:center;gap:16px}
+.mark{font-weight:600}
+.steps{display:flex;gap:5px;flex:1;justify-content:center}
+.st{width:34px;height:4px;border-radius:2px;background:var(--line);cursor:pointer}
+.st.done{background:var(--ok)}.st.draft{background:var(--draft)}.st.out{background:var(--out)}
+.st.skip{background:repeating-linear-gradient(90deg,var(--line2) 0 3px,transparent 3px 6px)}
+.st.cur{background:var(--ink)}
+.seeall{font-size:12.5px;color:var(--ink2);background:none;border:none;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+.stage{max-width:560px;margin:0 auto;padding:48px 24px 60px;min-height:70vh;display:flex;flex-direction:column}
+.eyebrow{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--ink3);margin-bottom:22px}
+.av{width:26px;height:26px;border-radius:50%;background:#d8d8d4;display:grid;place-items:center;font-size:11px;font-weight:600;color:#555;flex:none}
+.av.a{background:var(--agentbg);color:var(--agent)}.av.s{background:#e8ded2;color:#7a5f42}
+h1{font-size:26px;line-height:1.28;font-weight:600;letter-spacing:-.02em;margin-bottom:11px}
+.sub{color:var(--ink2);margin-bottom:24px;font-size:14.5px}
+input[type=text],input[type=password]{width:100%;font:inherit;font-size:16px;padding:13px 15px;border:1px solid var(--line2);border-radius:8px;background:#fff}
+input:focus{outline:2px solid var(--agent);outline-offset:-1px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line2);background:#fff;border-radius:8px;padding:13px 17px;font:inherit;font-size:15px;cursor:pointer;text-align:left}
+.chip:hover{border-color:var(--agent);background:var(--agentbg)}
+.tag{font-size:11px;padding:3px 8px;border-radius:11px;font-weight:600}
+.tag.autofill{background:#f0f0ee;color:var(--ink3)}.tag.draft{background:var(--draftbg);color:var(--draft)}
+.tag.out{background:var(--outbg);color:var(--out)}.tag.ok,.tag.secure{background:var(--okbg);color:var(--ok)}
+.actions{margin-top:24px;display:flex;gap:9px;align-items:center}
+.btn{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:7px;padding:11px 20px;font:inherit;font-size:14px;font-weight:500;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--ink)}.btn.sm{padding:7px 12px;font-size:12.5px}
+.hatches{margin-top:26px;padding-top:18px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap}
+.hatch{border:1px solid var(--line2);background:#fff;border-radius:7px;padding:9px 13px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink2)}
+.hatch:hover{border-color:var(--ink2);color:var(--ink)}.hatch b{font-weight:600;color:var(--ink)}
+
+.convo{margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
+.convo .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);margin-bottom:13px}
+.m{display:flex;gap:10px;margin-bottom:14px;align-items:flex-start;animation:f .35s ease}
+.m .bub{flex:1;font-size:13.5px}.m .nm{font-size:11.5px;color:var(--ink3);margin-bottom:2px}
+.m.me{flex-direction:row-reverse}.m.me .bub{text-align:right}
+.m.me .tx{display:inline-block;background:#ececea;padding:7px 11px;border-radius:11px;text-align:left}
+.convoin{display:flex;gap:7px;margin-top:6px}
+.convoin input{font-size:13.5px;padding:9px 12px}
+@keyframes f{from{opacity:0;transform:translateY(4px)}}
+.fade{animation:f .4s ease}
+
+.sheet{position:fixed;inset:0;background:rgba(20,20,20,.35);display:none;align-items:flex-end;justify-content:center;z-index:40}
+.sheet.on{display:flex}
+.sheet-in{background:var(--panel);width:100%;max-width:560px;border-radius:14px 14px 0 0;padding:22px 24px 30px;max-height:74vh;overflow:auto}
+.sheet-in h2{font-size:15px;margin-bottom:14px}
+.item{display:flex;gap:11px;padding:11px 6px;border-radius:6px;align-items:flex-start;cursor:pointer}
+.item:hover{background:#f6f6f4}
+.dot{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line2);flex:none;margin-top:2px;display:grid;place-items:center;font-size:9px;color:#fff}
+.dot.done{background:var(--ok);border-color:var(--ok)}.dot.draft{background:var(--draft);border-color:var(--draft)}
+.dot.out{background:var(--out);border-color:var(--out)}.dot.skip{border-style:dashed}
+.item .vl{font-size:12px;color:var(--ink3);margin-top:1px}
+.sarahmsg{display:flex;gap:10px;padding:13px 15px;background:var(--panel);border:1px solid var(--ok);border-radius:var(--r);margin-top:16px;font-size:13.5px}
+pre{background:#1c1c1c;color:#dfe7d8;padding:14px;border-radius:7px;font:12px/1.5 ui-monospace,Menlo,monospace;overflow:auto;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="proto-note"><b>Option 4 · Focus Mode</b><span>One thing at a time, phrased as a question. Everything else lives behind a stepper. Maximum guidance, minimum cognitive load — the checklist is reassurance you pull up, not a surface you stare at.</span></div>
+
+<div class="top">
+  <span class="mark">echo</span>
+  <div class="steps" id="steps"></div>
+  <button class="seeall" onclick="document.getElementById('sheet').classList.add('on')">See all 6</button>
+</div>
+
+<div class="stage" id="stage"></div>
+
+<div class="sheet" id="sheet" onclick="if(event.target===this)this.classList.remove('on')">
+  <div class="sheet-in"><h2>Everything Sarah needs</h2><div id="list"></div>
+  <div style="margin-top:16px;padding-top:15px;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink2)">
+    <span class="av s">SK</span><div><b>Sarah Kim</b> isn't here — her agent is guiding you.</div>
+    <button class="btn ghost sm" style="margin-left:auto" onclick="summon()">Ask Sarah</button></div></div>
+</div>
+
+<script>
+const F=[
+ {id:'billing',lab:'Billing contact',st:'done',val:'ap@northwind.co',prov:'autofill'},
+ {id:'tech',lab:'Technical contact',st:'done',val:'m.chen@northwind.co',prov:'human'},
+ {id:'region',lab:'Data residency region',st:'todo'},
+ {id:'sso',lab:'SSO / IdP metadata URL',st:'todo'},
+ {id:'hook',lab:'Webhook + signing secret',st:'todo',secret:true},
+ {id:'legacy',lab:'Legacy account ID',st:'todo'}];
+let cur='region', convo={}, sarahShown=false;
+
+function steps(){const S=document.getElementById('steps');S.innerHTML='';
+ F.forEach(f=>{const b=document.createElement('div');
+  b.className='st '+(f.id===cur?'cur':f.st==='done'?'done':f.st==='draft'?'draft':f.st==='out'?'out':f.st==='skip'?'skip':'');
+  b.title=f.lab;b.onclick=()=>{cur=f.id;draw()};S.appendChild(b)})}
+function list(){const L=document.getElementById('list');L.innerHTML='';
+ F.forEach(f=>{const done=f.st==='done',dr=f.st==='draft',ou=f.st==='out',sk=f.st==='skip';
+  L.insertAdjacentHTML('beforeend',`<div class="item" onclick="jump('${f.id}')"><span class="dot ${done?'done':dr?'draft':ou?'out':sk?'skip':''}">${done?'✓':dr?'~':ou?'→':''}</span>
+   <span>${f.lab}<div class="vl">${done?(f.prov==='autofill'?'autofilled · '+f.val:f.val):dr?"drafted by Priya's agent":ou?'out with Priya':sk?'skipped':'not yet'}</div></span></div>`)})}
+window.jump=id=>{cur=id;document.getElementById('sheet').classList.remove('on');draw()};
+function set(id,st,val,prov){const f=F.find(x=>x.id===id);if(!f)return;f.st=st;if(val!==undefined)f.val=val;if(prov)f.prov=prov}
+function next(){const i=F.findIndex(f=>f.id===cur);
+ const n=F.slice(i+1).find(f=>f.st==='todo')||F.find(f=>f.st==='todo'||f.st==='draft');
+ cur=n?n.id:'__done';draw()}
+function push(w,h){(convo[cur]=convo[cur]||[]).push([w,h]);draw()}
+
+const Q={
+ region:{q:'Where are most of your users?',s:'I need your data residency region — but nobody thinks in those terms, so let me ask it the way you\'d actually know it.',
+  body:`<div class="chips"><button class="chip" onclick="pickRegion('Mostly Europe')">Mostly Europe</button>
+   <button class="chip" onclick="pickRegion('Mostly US')">Mostly US</button>
+   <button class="chip" onclick="pickRegion('Split across both')">Split across both</button></div>`,hatch:false},
+ sso:{q:'Do you have your IdP metadata URL?',s:'This lives in your identity provider\'s admin console. It\'s the one people get stuck on — handing it off is a perfectly good answer.',
+  body:`<input type="text" placeholder="https://…"><div class="actions"><button class="btn" onclick="next()">Continue</button></div>`,hatch:true},
+ hook:{q:'Where should we send events, and what should we sign them with?',s:'The secret goes straight into Meridian\'s vault. Sarah never sees it, and it can\'t be read back out of this page.',
+  tag:'<span class="tag secure">encrypted on entry</span>',
+  body:`<input type="text" placeholder="https://northwind.co/hooks/meridian" style="margin-bottom:10px">
+   <input type="password" value="whsec_9f2a41bb77c0"><div class="actions"><button class="btn" onclick="saveHook()">Save and continue</button></div>`,hatch:false},
+ legacy:{q:'I don\'t think you need this one.',s:'It\'s called “legacy account ID” — and nobody has ever answered it. Eleven sessions, zero answers. I think it\'s a dead field.',
+  body:`<div class="chips"><button class="chip" onclick="prune()">Drop it</button><button class="chip" onclick="keep()">I actually have it</button></div>`,hatch:false}};
+
+function draw(){
+ steps();list();
+ const S=document.getElementById('stage');
+ if(cur==='__done'){
+  S.innerHTML=`<div class="fade"><div class="eyebrow"><span class="av a">A</span> Sarah's agent</div>
+   <h1>I think we're done here.</h1><div class="sub">Nothing outstanding. Once you confirm, this goes to Meridian's provisioning endpoint and Sarah takes it from there.</div>
+   <div class="actions"><button class="btn" onclick="finish()">Confirm and send</button><button class="btn ghost" onclick="document.getElementById('sheet').classList.add('on')">Review all 6</button></div>
+   <div id="payload"></div></div>`;return}
+ const f=F.find(x=>x.id===cur);
+ if(f.st==='out'){
+  S.innerHTML=`<div class="fade"><div class="eyebrow"><span class="av a">A</span> Sarah's agent</div>
+   <h1>That one's with Priya.</h1><div class="sub">She has a link to just this field — the URL, why it's needed, and nothing else from this session. Nothing for you to do here.</div>
+   <span class="tag out">out with Priya · sent 2 min ago</span>
+   <div class="actions"><button class="btn" onclick="next()">Keep going</button></div></div>`+convoBlock();return}
+ if(f.st==='draft'){
+  S.innerHTML=`<div class="fade"><div class="eyebrow"><span class="av a">A</span> Sarah's agent</div>
+   <h1>Priya's agent found it.</h1><div class="sub">It pulled this from your Okta tenant. It needs your okay before it counts — I won't submit something a person hasn't seen.</div>
+   <span class="tag draft">drafted by Priya's agent</span>
+   <input type="text" value="https://northwind.okta.com/app/exk1f9/sso/saml/metadata" style="margin-top:14px">
+   <div class="actions"><button class="btn" onclick="confirmSSO()">Looks right — confirm</button><button class="btn ghost">Ask Priya</button></div></div>`+convoBlock();return}
+ if(f.st==='done'){
+  S.innerHTML=`<div class="fade"><div class="eyebrow"><span class="av a">A</span> Sarah's agent</div>
+   <h1>${f.lab}</h1><div class="sub">${f.prov==='autofill'?'Your browser had this one — I just borrowed it. Change it if it\'s wrong.':'Settled.'}</div>
+   ${f.prov==='autofill'?'<span class="tag autofill">autofilled</span>':'<span class="tag ok">settled</span>'}
+   <input type="text" value="${f.val}" style="margin-top:14px">
+   <div class="actions"><button class="btn" onclick="next()">Continue</button></div></div>`+convoBlock();return}
+ const q=Q[f.id]||{q:f.lab,s:'',body:'<input type="text">',hatch:true};
+ S.innerHTML=`<div class="fade"><div class="eyebrow"><span class="av a">A</span> Sarah's agent · asking for Sarah</div>
+  <h1>${q.q}</h1><div class="sub">${q.s}</div>${q.tag||''}
+  <div style="margin-top:14px">${q.body}</div>
+  ${q.hatch?`<div class="hatches"><button class="hatch" onclick="talk()">💬 <b>Talk it through</b></button>
+   <button class="hatch" onclick="skipF()">↷ <b>Skip for now</b></button>
+   <button class="hatch" onclick="fwd()">👤 <b>Forward to someone</b></button></div>`:''}</div>`+convoBlock();
+}
+function convoBlock(){
+ const c=convo[cur]||[];
+ const S=document.getElementById('stage');
+ const html=`<div class="convo"><div class="lbl">About this one thing</div>
+  ${c.map(([w,h])=>`<div class="m ${w}">${w==='me'?'':'<span class="av a">A</span>'}<div class="bub">${w==='me'?'':'<div class="nm">Sarah\'s agent</div>'}<div class="tx">${h}</div></div></div>`).join('')}
+  ${sarahShown?`<div class="sarahmsg"><span class="av s">SK</span><div><div class="nm" style="font-size:11.5px;color:var(--ink3)">Sarah Kim · <span style="color:var(--ok)">just now</span></div>You can do SSO after go-live. Get me the webhook and I'll provision you today.</div></div>`:''}
+  <div class="convoin"><input type="text" placeholder="Ask about this…"><button class="btn ghost sm">Send</button></div></div>`;
+ setTimeout(()=>S.insertAdjacentHTML('beforeend',html),0);return''}
+
+window.pickRegion=v=>{push('me',v);setTimeout(()=>{push('agent','Then <b>eu-central-1</b> — it keeps you inside GDPR without a second contract.');
+ set('region','done','eu-central-1 · Frankfurt','human');next()},600)};
+window.talk=()=>{push('me',"I don't know where to find this.");
+ setTimeout(()=>push('agent',`If you're on Okta: <i>Applications → your app → Sign On → Identity Provider metadata</i>. If that's not your world, forwarding it is genuinely faster.`),450)};
+window.skipF=()=>{set('sso','skip');next()};
+window.fwd=()=>push('agent',`Who owns identity at Northwind?
+ <div class="chips" style="margin-top:9px"><button class="chip" style="padding:8px 13px;font-size:13px" onclick="sendTo('Priya Raman')">Priya Raman · Platform</button>
+ <button class="chip" style="padding:8px 13px;font-size:13px" onclick="sendTo('Dev Okafor')">Dev Okafor · Security</button></div>`);
+window.sendTo=w=>{set('sso','out');push('agent',`Sent <b>${w}</b> a link to that one field.`);next();setTimeout(()=>{set('sso','draft');draw()},7000)};
+window.confirmSSO=()=>{set('sso','done','https://northwind.okta.com/…','human');next()};
+window.saveHook=()=>{set('hook','done','••••••••••••','human');next()};
+window.prune=()=>{const i=F.findIndex(x=>x.id==='legacy');if(i>-1)F.splice(i,1);next()};
+window.keep=()=>{set('legacy','done','NW-88213','human');next()};
+window.summon=()=>{sarahShown=true;document.getElementById('sheet').classList.remove('on');draw()};
+window.next=next;
+window.finish=()=>{document.getElementById('payload').innerHTML=`<pre>POST /provisioning/intake · 200 OK
+{
+  "account": "northwind",
+  "data_residency": "eu-central-1",
+  "sso_metadata_url": "https://northwind.okta.com/…",
+  "webhook": { "secret": "vault:whsec_***" },
+  "provenance": { "sso_metadata_url": "agent:priya · confirmed by human" }
+}</pre>`};
+draw();
+</script>
+</body>
+</html>

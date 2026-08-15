@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Echo — responder session, 5 directions</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;background:#f2f2f0;color:#1a1a1a;-webkit-font-smoothing:antialiased}
+header{background:#1a1a1a;color:#fff;padding:24px 30px}
+header h1{font-size:19px;font-weight:600;letter-spacing:-.015em}
+header p{color:#9a9a9a;font-size:13px;margin-top:6px;max-width:760px}
+header .note{color:#c9b98a;font-size:12.5px;margin-top:12px}
+.tabs{display:flex;gap:6px;padding:14px 30px;background:#fff;border-bottom:1px solid #e0e0dd;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+.tab{border:1px solid #d5d5d1;background:#fff;border-radius:7px;padding:8px 14px;font:inherit;font-size:13px;cursor:pointer}
+.tab.on{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+.tab small{display:block;font-size:11px;opacity:.6;margin-top:1px}
+.stack{padding:22px 30px 60px;display:flex;flex-direction:column;gap:26px}
+.pane{background:#fff;border:1px solid #dededb;border-radius:11px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.pane-h{padding:14px 18px;border-bottom:1px solid #e6e6e3;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.pane-h b{font-size:14px}
+.pane-h span{font-size:12.5px;color:#75756f}
+.pane-h a{margin-left:auto;font-size:12.5px;color:#43536f}
+iframe{width:100%;height:860px;border:none;display:block;background:#fbfbfa}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>Echo — responder session view · 5 structural directions</h1>
+  <p>The core question each one answers: <b>the checklist is the surface, the thread is the ground</b> — how do a progress checklist and a conversation coexist without one becoming a second-class citizen?</p>
+  <p class="note">Deliberately un-themed. These explore layout, hierarchy, and how the loop feels — not the look. Theme and design system come next.</p>
+</header>
+
+<div class="tabs" id="tabs"></div>
+<div class="stack" id="stack"></div>
+
+<script>
+const O=[
+ ['option-1-split-rail.html','Split Rail','Thread is the main column; checklist is a persistent right rail. Both first-class by adjacency. Chat is global.'],
+ ['option-2-thread-primary.html','Thread-Primary','One conversation column; fields arrive as cards inside the thread. Checklist collapses into the header.'],
+ ['option-3-list-primary.html','List-Primary','The checklist IS the surface. Each field opens in place with its own scoped conversation.'],
+ ['option-4-focus-mode.html','Focus Mode','One thing at a time, phrased as a question. Everything else behind a stepper.'],
+ ['option-5-live-board.html','Live Board','Fields as state cards you watch work in parallel; thread docked beside them.']];
+let mode='all';
+const tabs=document.getElementById('tabs'),stack=document.getElementById('stack');
+function draw(){
+ tabs.innerHTML='';
+ const mk=(id,lab,sm)=>{const b=document.createElement('button');b.className='tab'+(mode===id?' on':'');
+  b.innerHTML=lab+(sm?`<small>${sm}</small>`:'');b.onclick=()=>{mode=id;draw()};tabs.appendChild(b)};
+ mk('all','All five','side by side');
+ O.forEach((o,i)=>mk(String(i),'Option '+(i+1),o[1]));
+ stack.innerHTML='';
+ O.forEach((o,i)=>{
+  if(mode!=='all'&&mode!==String(i))return;
+  stack.insertAdjacentHTML('beforeend',
+   `<div class="pane"><div class="pane-h"><b>Option ${i+1} · ${o[1]}</b><span>${o[2]}</span>
+     <a href="${o[0]}" target="_blank">open full ↗</a></div>
+    <iframe src="${o[0]}" loading="lazy"></iframe></div>`)});
+ window.scrollTo({top:0});
+}
+draw();
+</script>
+</body>
+</html>

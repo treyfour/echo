@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Echo — lightweight form</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+--bg:#fcfcfb;--panel:#fff;--ink:#141414;--ink2:#5f5f5c;--ink3:#a3a39e;--ink4:#c8c8c3;
+--line:#eaeae6;--line2:#dcdcd6;
+--accent:#2f4858;--accentbg:#eef2f4;
+--ok:#2e6b4f;--out:#6a4a86;
+}
+html,body{height:100%}
+body{font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;
+  display:flex;flex-direction:column;overflow:hidden;letter-spacing:-.005em}
+.proto-note{background:#141414;color:#fff;padding:7px 13px;font-size:10.5px;flex:none;line-height:1.35}
+.proto-note b{font-size:11px}
+.proto-note span{color:#918f8f}
+
+/* header — the button treatment you picked, made to look pressable */
+.topbar{background:var(--bg);padding:9px 14px;display:flex;align-items:center;gap:11px;flex:none;z-index:20}
+.mark{font-weight:600;font-size:15px;flex:none;letter-spacing:-.02em}
+.hbtn{flex:1;min-width:0;display:flex;align-items:center;gap:9px;border:1px solid var(--line2);
+  background:var(--panel);border-radius:11px;padding:7px 9px 7px 12px;font:inherit;text-align:left;
+  box-shadow:0 1px 1px rgba(20,20,20,.03);transition:.14s}
+.hbtn:active{transform:scale(.985);background:var(--bg)}
+.hb-t{flex:1;min-width:0;font-size:13.5px;font-weight:600;letter-spacing:-.01em;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb-c{flex:none;font-size:11.5px;font-weight:600;color:var(--accent);background:var(--accentbg);
+  border-radius:20px;padding:3px 9px;white-space:nowrap}
+.hb-x{flex:none;color:var(--ink4);font-size:9px}
+.av{width:27px;height:27px;border-radius:50%;background:#f0ece5;color:#7a5f42;
+  display:grid;place-items:center;font-size:10.5px;font-weight:600;flex:none}
+
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 0 196px}
+.pad{padding:0 18px}
+.title{font-size:26px;letter-spacing:-.032em;line-height:1.12;font-weight:600;margin:10px 0 4px}
+.sub{font-size:13px;color:var(--ink3);margin-bottom:26px}
+.grp{font-size:10px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink4);
+  margin:26px 0 2px;padding:0 18px}
+.grp:first-of-type{margin-top:0}
+
+/* ============ the field, four ways ============ */
+.f{position:relative}
+.fr{display:flex;align-items:baseline;gap:12px;width:100%;border:none;background:none;
+  font:inherit;text-align:left;padding:15px 18px;position:relative}
+.fl{font-size:15px;font-weight:500;letter-spacing:-.01em;flex:none;max-width:52%;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fv{flex:1;min-width:0;text-align:right;font-size:14px;color:var(--ink3);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.f[data-st="done"] .fv{color:var(--ink2)}
+.f[data-st="todo"] .fv{color:var(--ink4)}
+.tick{flex:none;font-size:12px;color:var(--ok);width:12px;text-align:center}
+.f[data-st="out"] .tick{color:var(--out)}
+.f[data-st="todo"] .tick{color:var(--ink4)}
+
+.fe{display:none;padding:0 18px 20px}
+.f.open .fe{display:block;animation:in .2s ease}
+@keyframes in{from{opacity:0;transform:translateY(-3px)}}
+.fq{font-size:21px;font-weight:600;letter-spacing:-.026em;line-height:1.2;margin-bottom:4px}
+.fh{font-size:12.5px;color:var(--ink3);margin-bottom:16px;line-height:1.45}
+.fin{width:100%;font:inherit;font-size:19px;letter-spacing:-.015em;padding:5px 0 11px;
+  border:none;border-bottom:1.5px solid var(--line2);background:none;color:var(--ink)}
+.fin::placeholder{color:var(--ink4)}
+.fin:focus{outline:none;border-bottom-color:var(--accent)}
+.fa{display:flex;align-items:center;gap:16px;margin-top:18px}
+.go{border:none;background:var(--ink);color:#fff;border-radius:9px;padding:10px 20px;
+  font:inherit;font-size:14px;font-weight:600;letter-spacing:-.01em}
+.esc{border:none;background:none;font:inherit;font-size:13px;color:var(--ink3);padding:4px 0}
+.esc:not(:last-child)::after{content:'';}
+.escs{display:flex;gap:15px;margin-left:auto}
+
+/* ---- A · hairline list (default) ---- */
+body.t-a .f+.f{border-top:1px solid var(--line)}
+body.t-a .grp{margin-bottom:0}
+body.t-a .f.open{background:var(--panel)}
+
+/* ---- B · airy, label above value ---- */
+body.t-b .fr{flex-direction:column;align-items:flex-start;gap:3px;padding:14px 18px 15px}
+body.t-b .fl{font-size:11.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--ink3);max-width:100%}
+body.t-b .fv{text-align:left;font-size:16px;color:var(--ink);width:100%}
+body.t-b .f[data-st="todo"] .fv{color:var(--ink4)}
+body.t-b .tick{position:absolute;right:18px;top:19px;font-size:13px}
+body.t-b .f+.f{border-top:1px solid var(--line)}
+
+/* ---- C · editorial, no rules at all ---- */
+body.t-c .scroll{padding-top:2px}
+body.t-c .fr{padding:9px 18px;align-items:baseline}
+body.t-c .fl{font-size:17px;font-weight:500;letter-spacing:-.018em}
+body.t-c .fv{font-size:15px}
+body.t-c .f[data-st="done"] .fl{color:var(--ink3);font-weight:400}
+body.t-c .f[data-st="done"] .fv{color:var(--ink3)}
+body.t-c .tick{display:none}
+body.t-c .f[data-st="done"] .fl::before{content:'✓ ';color:var(--ok);font-weight:700;font-size:12px}
+body.t-c .f[data-st="out"] .fl::before{content:'→ ';color:var(--out);font-weight:700;font-size:12px}
+body.t-c .f[data-st="todo"] .fl::before{content:'· ';color:var(--ink4);font-weight:700}
+body.t-c .fq{font-size:25px;letter-spacing:-.032em}
+body.t-c .fin{font-size:21px}
+body.t-c .grp{margin:30px 0 6px}
+
+/* ---- D · the card version, for comparison ---- */
+body.t-d .pad,body.t-d .grp{padding-left:15px;padding-right:15px}
+body.t-d .f{background:var(--panel);border:1px solid var(--line2);border-radius:12px;
+  margin:0 15px 9px;overflow:hidden}
+body.t-d .f[data-st="done"]{background:#f2f7f4;border-color:#d4e6dc}
+body.t-d .f[data-st="out"]{background:#f6f1fa;border-color:#e2d6ec}
+body.t-d .fr{padding:13px}
+body.t-d .fe{border-top:1px solid var(--line);padding:13px;margin-top:0}
+body.t-d .fin{border:1px solid var(--line2);border-radius:9px;padding:11px 12px;font-size:16px;background:#fff}
+body.t-d .fq{font-size:17px}
+
+.foot{position:fixed;left:0;right:0;bottom:46px;background:var(--bg);border-top:1px solid var(--line);
+  padding:12px 18px;z-index:40}
+.frow{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.ft{font-size:14px;font-weight:600;letter-spacing:-.01em}
+.fs2{font-size:12.5px;color:var(--ink3);margin-left:auto}
+.track{height:2px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:12px}
+.track i{display:block;height:100%;background:var(--ok);width:100%;transform-origin:left center;
+  transform:scaleX(0);transition:transform .45s cubic-bezier(.4,0,.2,1)}
+.send{width:100%;border:none;background:var(--ink);color:#fff;border-radius:11px;padding:14px;
+  font:inherit;font-size:15px;font-weight:600;letter-spacing:-.01em}
+
+.sw{position:fixed;left:0;right:0;bottom:0;z-index:120;background:#141414;
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:flex;gap:6px;align-items:center;overflow-x:auto}
+.sw h4{font-size:9px;text-transform:uppercase;letter-spacing:.09em;color:#8d8d8d;font-weight:700;flex:none;margin-right:3px}
+.sw button{flex:none;border:1px solid #313131;background:#212121;color:#dcdcdc;
+  font:inherit;font-size:11.5px;padding:7px 11px;border-radius:7px;white-space:nowrap}
+.sw button[aria-pressed="true"]{background:#fff;color:#141414;border-color:#fff;font-weight:600}
+
+.toast{position:fixed;left:50%;bottom:206px;transform:translateX(-50%) translateY(8px);background:#141414;
+  color:#fff;font-size:12.5px;padding:10px 15px;border-radius:10px;opacity:0;pointer-events:none;
+  transition:.2s;z-index:200;max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body class="t-a">
+<div class="proto-note"><b>Lightweight form</b> <span>Same content, four skins. D is the card version we are trying to beat.</span></div>
+
+<div class="topbar">
+  <span class="mark">echo</span>
+  <button class="hbtn" id="hbtn">
+    <span class="hb-t" id="hbt"></span>
+    <span class="hb-c" id="hbc"></span>
+    <span class="hb-x">&#9660;</span>
+  </button>
+  <span class="av">SK</span>
+</div>
+
+<div class="scroll" id="scroll">
+  <div class="pad">
+    <div class="title">Everything Sarah needs</div>
+    <div class="sub" id="sub"></div>
+  </div>
+  <div id="rows"></div>
+</div>
+
+<div class="foot">
+  <div class="frow"><span class="ft" id="ft"></span><span class="fs2" id="fs2"></span></div>
+  <div class="track"><i id="track"></i></div>
+  <button class="send" id="send"></button>
+</div>
+
+<div class="sw">
+  <h4>Skin</h4>
+  <button data-t="t-a" aria-pressed="true">A &middot; Hairline</button>
+  <button data-t="t-b" aria-pressed="false">B &middot; Label above</button>
+  <button data-t="t-c" aria-pressed="false">C &middot; Editorial</button>
+  <button data-t="t-d" aria-pressed="false">D &middot; Cards</button>
+</div>
+
+<script>
+const F=[
+ {id:'billing',lab:'Billing contact',q:'Who should we bill?',h:'Invoices and receipts go here',
+  v:'ap@northwind.co',st:'done',by:'you'},
+ {id:'tech',lab:'Technical contact',q:'Who owns this integration?',h:'For incident and API notices',
+  v:'m.chen@northwind.co',st:'done',by:'autofilled'},
+ {id:'region',lab:'Data residency',q:'Where are most of your users?',h:'Sarah needs a residency region for you',
+  v:'eu-central-1',st:'done',by:'you'},
+ {id:'sso',lab:'SSO / IdP URL',q:'',h:'',v:'with Priya',st:'out'},
+ {id:'hook',lab:'Webhook + secret',q:'Where should we send events?',
+  h:'Encrypted on entry — Sarah never sees the secret',v:'',st:'todo',secret:true},
+ {id:'legacy',lab:'Legacy account ID',q:'Do you have a legacy account ID?',
+  h:'Nobody has ever answered this one. Leave it blank and Sarah drops it.',v:'',st:'todo'},
+];
+let open=null;
+const $=i=>document.getElementById(i);
+const DONE=()=>F.filter(f=>f.st==='done').length;
+const LEFT=()=>F.filter(f=>f.st==='todo').length;
+const OUT =()=>F.filter(f=>f.st==='out').length;
+const NEXT=()=>F.find(f=>f.st==='todo')||F[0];
+const TICK={done:'✓',out:'→',todo:'○'};
+let tt;const toast=document.createElement('div');toast.className='toast';document.body.appendChild(toast);
+function say(m){toast.textContent=m;toast.classList.add('on');clearTimeout(tt);
+  tt=setTimeout(()=>toast.classList.remove('on'),2100)}
+
+function paint(){
+  $('hbt').textContent=NEXT().lab;
+  $('hbc').textContent=LEFT()?LEFT()+' left':'done';
+  $('sub').textContent=DONE()+' of '+F.length+' settled · '+LEFT()+' still need you';
+  $('ft').textContent=LEFT()?LEFT()+' left to fill':'Nothing left to fill';
+  $('fs2').textContent=DONE()+' settled'+(OUT()?' · '+OUT()+' with Priya':'');
+  $('track').style.transform='scaleX('+(DONE()/F.length)+')';
+  $('send').textContent=LEFT()?'Save what I have':'Save and send to Sarah';
+
+  const todo=F.filter(f=>f.st==='todo'), rest=F.filter(f=>f.st!=='todo');
+  const one=f=>`<div class="f ${open===f.id?'open':''}" data-st="${f.st}" id="f-${f.id}">
+    <button class="fr" onclick="tap('${f.id}')">
+      <span class="fl">${f.lab}</span>
+      <span class="fv">${f.st==='done'?(f.secret?'••••••••':f.v):f.st==='out'?f.v:'Add'}</span>
+      <span class="tick">${TICK[f.st]}</span>
+    </button>
+    ${f.st==='out'?'':`<div class="fe">
+      <div class="fq">${f.q}</div>
+      <div class="fh">${f.h}</div>
+      <input class="fin" id="in-${f.id}" value="${f.st==='done'&&!f.secret?f.v:''}"
+        placeholder="${f.id==='hook'?'https://northwind.co/hooks/…':'Your answer'}">
+      <div class="fa">
+        <button class="go" onclick="save('${f.id}')">Save</button>
+        <span class="escs">
+          <button class="esc" onclick="esc(event,'talk')">Ask</button>
+          <button class="esc" onclick="esc(event,'skip')">Skip</button>
+          <button class="esc" onclick="esc(event,'fwd')">Forward</button>
+        </span>
+      </div>
+    </div>`}
+  </div>`;
+  $('rows').innerHTML =
+    (todo.length?`<div class="grp">Needs you</div>`+todo.map(one).join(''):'')+
+    (rest.length?`<div class="grp">Settled</div>`+rest.map(one).join(''):'');
+}
+window.tap=id=>{
+  const f=F.find(x=>x.id===id);
+  if(f.st==='out')return say('Priya has this one');
+  open = open===id ? null : id;
+  paint();
+  if(open){const el=$('in-'+id);el&&el.focus();
+    $('f-'+id).scrollIntoView({block:'center',behavior:'smooth'})}
+};
+window.save=id=>{
+  const f=F.find(x=>x.id===id), v=$('in-'+id).value.trim();
+  if(!v)return say('Nothing to save yet');
+  f.v=v;f.st='done';f.by='you';open=null;paint();say('Saved · tap to edit any time');
+};
+window.esc=(e,k)=>{e.stopPropagation();
+  say(k==='talk'?'Opens Chat so the agent can walk you through it'
+    :k==='skip'?'Parked — stays on your list'
+    :'Sends this one field to someone else')};
+$('hbtn').onclick=()=>say('Opens the full index');
+$('send').onclick=()=>say(LEFT()?'Saved · Sarah sees what you have':'Sent to Sarah');
+document.querySelectorAll('.sw button').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('.sw button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    document.body.className=b.dataset.t;
+  };
+});
+paint();
+</script>
+</body>
+</html>
